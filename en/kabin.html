@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cabin · Orbit Transfer Simulator</title>
+<meta name="description" data-i18n-content="kabin.description" content="Work in pomodoros while a real space voyage unfolds outside the window: lo-fi radio, a warm room and a cat watching from the sill.">
+<!-- share cards (Open Graph, Twitter): the absolute addresses come from tools/deploy/site.json (tools/deploy/site-url.js),
+     the picture from tools/share/shot.js; the English page (en/, tools/deploy/en.js) has og:locale en_US -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" data-i18n-content="meta.title" content="Orbit Transfer Simulator">
+<meta property="og:locale" data-i18n-content="meta.ogLocale" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:title" data-i18n-content="kabin.title" content="Cabin · Orbit Transfer Simulator">
+<meta property="og:description" data-i18n-content="kabin.description" content="Work in pomodoros while a real space voyage unfolds outside the window: lo-fi radio, a warm room and a cat watching from the sill.">
+<meta property="og:url" content="https://baqikk.github.io/orbital-simulator/en/kabin.html">
+<meta property="og:image" content="https://baqikk.github.io/orbital-simulator/img/share/kabin.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" data-i18n-content="share.kabin.alt" content="A warm study whose window looks out into space, Saturn behind the glass and a white cat on the sill">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" data-i18n-content="kabin.title" content="Cabin · Orbit Transfer Simulator">
+<meta name="twitter:description" data-i18n-content="kabin.description" content="Work in pomodoros while a real space voyage unfolds outside the window: lo-fi radio, a warm room and a cat watching from the sill.">
+<meta name="twitter:image" content="https://baqikk.github.io/orbital-simulator/img/share/kabin.jpg">
+<meta name="twitter:image:alt" data-i18n-content="share.kabin.alt" content="A warm study whose window looks out into space, Saturn behind the glass and a white cat on the sill">
+<link rel="canonical" href="https://baqikk.github.io/orbital-simulator/en/kabin.html">
+<link rel="alternate" hreflang="tr" href="https://baqikk.github.io/orbital-simulator/kabin.html">
+<link rel="alternate" hreflang="en" href="https://baqikk.github.io/orbital-simulator/en/kabin.html">
+<link rel="alternate" hreflang="x-default" href="https://baqikk.github.io/orbital-simulator/en/kabin.html">
+<meta name="theme-color" content="#161210">
+<link rel="icon" href="favicon-kabin-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-kabin.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon-kabin.png">
+<link rel="manifest" href="en/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Playpen+Sans:wght@400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+<!-- Phase 9: the cabin. Room and cat: illustration by Ahmet Baki Kırışgil (layers made by tools/cabin-art, see
+     js/bodies.js CABIN_SRC). Behind the glass: the site's own sky and planet images (globe.js). Poster photo: NASA
+     AS08-14-2383 (public domain). Handwriting: Playpen Sans (SIL OFL 1.1, Google Fonts). Phobos: Mars Express SRC global mosaic (DLR, USGS Astrogeology; public domain). Radio: HoliznaCC0 (CC0 1.0); space sounds: NASA/JPL-Caltech plasma-wave
+     recordings (see js/sounds.js). -->
+</head>
+<body class="k-page">
+<div class="k-root" id="kRoot">
+  <canvas id="kSpace" aria-hidden="true"></canvas>
+  <canvas id="kSpace3" aria-hidden="true" hidden></canvas>
+  <canvas id="kSpaceX" aria-hidden="true" hidden></canvas>
+  <canvas id="kMoveA" class="k-move" aria-hidden="true" hidden></canvas>
+  <div id="kStage" class="k-stage">
+    <div id="kGlow" class="k-glow"></div>
+    <div id="kRoomSlot"></div>
+    <div id="kShine" class="k-shine"></div>
+    <canvas id="kAqua" class="k-cv" aria-hidden="true"></canvas>
+    <div id="kPaper" class="k-paper"><svg id="kArt" class="k-svg" aria-hidden="true"></svg></div>
+    <canvas id="kSteam" class="k-cv" aria-hidden="true"></canvas>
+    <canvas id="kNight" class="k-night" aria-hidden="true"></canvas>
+    <canvas id="kSun" class="k-lit" aria-hidden="true"></canvas>
+    <div id="kCat" class="k-cat"><svg id="kWhisk" class="k-svg k-whisk" aria-hidden="true"></svg></div>
+  </div>
+  <canvas id="kMoveB" class="k-move" aria-hidden="true" hidden></canvas>
+  <div id="kTop" class="k-stage">
+    <div id="kEmit" class="k-emit"><svg id="kGlowArt" class="k-svg" aria-hidden="true"></svg><div id="kLed" class="k-led"></div></div>
+    <div id="kHits" class="k-hits"></div>
+  </div>
+</div>
+
+<header class="k-hud top">
+  <a class="ghost" href="en/" id="kBack" data-i18n-aria-label="kab.backAria" aria-label="Back to the simulator">← <span data-i18n="kab.back">Simulator</span></a>
+  <button type="button" class="ghost k-radio" id="kRadio" aria-haspopup="dialog" aria-expanded="false" aria-controls="kAudio" data-i18n-title="kab.audio.open" title="Open the sound panel"><span class="k-note" aria-hidden="true">♪</span><span id="kRadioT" class="k-radio-t"></span></button>
+  <button type="button" class="ghost k-skip" id="kSkip" data-i18n-aria-label="kab.audio.next" data-i18n-title="kab.audio.next" hidden aria-label="Next track" title="Next track"><span aria-hidden="true">⏭</span></button>
+</header>
+<div id="kAudio" class="k-audio" role="dialog" data-i18n-aria-label="kab.audio.title" hidden aria-label="Sound">
+  <div class="k-audio-h"><span data-i18n="kab.audio.title">Sound</span><button type="button" class="k-x" id="kAudioX" data-i18n-aria-label="kab.audio.close" aria-label="Close">×</button></div>
+  <div class="k-arow" data-k="music"><label class="chk"><input type="checkbox"><span data-i18n="kab.audio.music">Lo-fi radio</span></label><input type="range" min="0" max="100" data-i18n-aria-label="kab.audio.volMusic" aria-label="Radio volume"></div>
+  <div class="k-arow" data-k="space"><label class="chk"><input type="checkbox"><span data-i18n="kab.audio.space">Space recordings (NASA)</span></label><input type="range" min="0" max="100" data-i18n-aria-label="kab.audio.volSpace" aria-label="Space recordings volume"></div>
+  <div class="k-arow" data-k="hum"><label class="chk"><input type="checkbox"><span data-i18n="kab.audio.hum">Ship hum</span></label><input type="range" min="0" max="100" data-i18n-aria-label="kab.audio.volHum" aria-label="Hum volume"></div>
+  <div class="k-arow" data-k="noise"><label class="chk"><input type="checkbox"><span data-i18n="kab.audio.noise">Noise</span></label><input type="range" min="0" max="100" data-i18n-aria-label="kab.audio.volNoise" aria-label="Noise volume"></div>
+  <div class="seg k-noise" id="kNoise" role="group" data-i18n-aria-label="kab.audio.noiseType" aria-label="Noise type">
+    <button type="button" data-n="white" data-i18n="kab.audio.white">White</button><button type="button" data-n="pink" data-i18n="kab.audio.pink">Pink</button><button type="button" data-n="brown" data-i18n="kab.audio.brown">Brown</button>
+  </div>
+  <div class="k-arow" data-k="chime"><label class="chk"><input type="checkbox"><span data-i18n="kab.audio.chime">Pomodoro bell</span></label><input type="range" min="0" max="100" data-i18n-aria-label="kab.audio.volChime" aria-label="Bell volume"></div>
+  <label class="chk k-mute"><input type="checkbox" id="kMute"><span data-i18n="kab.audio.mute">Mute all</span></label>
+  <p class="k-acred"><span data-i18n="kab.audio.credit">Music: HoliznaCC0 (CC0); TAD, Tsorthan Grove, migfus20, marcelofg55, tcarisland (CC BY 4.0) · Space recordings: NASA/JPL-Caltech.</span> <a href="en/#kaynakca" data-i18n="kab.audio.sources">Sources</a></p>
+</div>
+<div id="kPomo" class="k-audio k-pomo" role="dialog" data-i18n-aria-label="kab.pomo.title" hidden aria-label="Pomodoro">
+  <div class="k-audio-h"><span data-i18n="kab.pomo.title">Pomodoro</span><button type="button" class="k-x" id="kPomoX" data-i18n-aria-label="kab.audio.close" aria-label="Close">×</button></div>
+  <div class="k-pnow" aria-live="polite"><span id="kPomoPh" class="k-pph"></span><span id="kPomoT" class="k-pt"></span></div>
+  <p class="k-acred" id="kPomoLate" hidden></p>
+  <div class="k-pbtns"><button type="button" class="btn primary" id="kPomoGo"></button><button type="button" class="btn" id="kPomoSkip" data-i18n="kab.pomo.skip">Skip</button><button type="button" class="btn" id="kPomoReset" data-i18n="kab.pomo.reset">Reset</button></div>
+  <div class="seg" id="kPomoPre" role="group" data-i18n-aria-label="kab.pomo.preset" aria-label="Pattern">
+    <button type="button" data-p="p25" data-i18n="kab.pomo.p25">25 / 5</button><button type="button" data-p="p50" data-i18n="kab.pomo.p50">50 / 10</button><button type="button" data-p="p15" data-i18n="kab.pomo.p15">15 / 5</button><button type="button" data-p="custom" data-i18n="kab.pomo.custom">Custom</button>
+  </div>
+  <div class="k-pcus" id="kPomoCus" hidden>
+    <label class="field"><span data-i18n="kab.pomo.work">Focus (min)</span><input type="number" data-c="work" min="5" max="120" step="1"></label>
+    <label class="field"><span data-i18n="kab.pomo.short">Break (min)</span><input type="number" data-c="short" min="1" max="60" step="1"></label>
+    <label class="field"><span data-i18n="kab.pomo.long">Long break (min)</span><input type="number" data-c="long" min="0" max="60" step="1"></label>
+    <label class="field"><span data-i18n="kab.pomo.every">Every … sessions</span><input type="number" data-c="every" min="2" max="8" step="1"></label>
+  </div>
+  <p class="k-acred" id="kPomoSum"></p>
+  <div class="k-pplan">
+    <label class="field"><span data-i18n="fp.plan">Flight plan</span><select id="kPomoPlan"></select></label>
+    <button type="button" class="btn" id="kPomoReplan" data-i18n="fp.restart" hidden>Restart the plan</button>
+  </div>
+  <p class="k-acred" id="kPomoPlanNote" data-i18n="fp.note">While you work the craft moves along its real orbit, with the time squeezed into the session. The circular orbits during breaks are for show.</p>
+  <p class="k-pstat" id="kPomoStat"><span id="kPomoDay"></span><span id="kPomoWeek"></span></p>
+  <label class="chk k-pchk"><input type="checkbox" id="kPomoAuto"><span data-i18n="kab.pomo.auto">Start automatically after breaks</span></label>
+  <label class="chk k-pchk"><input type="checkbox" id="kPomoHud"><span data-i18n="kab.pomo.hud">Mission display (H key)</span></label>
+  <label class="chk k-pchk"><input type="checkbox" id="kPomoNotify"><span data-i18n="kab.pomo.notify">Browser notification when time is up</span></label>
+  <p class="k-acred" id="kPomoNote" hidden></p>
+</div>
+<footer class="k-hud bot">
+  <div class="seg k-qual" id="kQual" role="group" data-i18n-aria-label="kab.q.label" data-i18n-title="kab.q.note" aria-label="Quality" title="Your choice is saved; the page reloads when it changes"><span data-i18n="kab.q.label">Quality</span><button type="button" data-q="low" data-i18n="kab.q.low">Light</button><button type="button" data-q="normal" data-i18n="kab.q.normal">Normal</button></div>
+  <button type="button" class="ghost k-vbtn" id="kVista" aria-haspopup="dialog" aria-expanded="false" aria-controls="kVistaMenu"><span data-i18n="kab.vista.label">View:</span><b id="kVistaName"></b><span aria-hidden="true">▾</span></button>
+  <button type="button" class="ghost" id="kLamp" aria-pressed="false" data-i18n="kab.lampOff">Turn the lamp off</button>
+  <button type="button" class="ghost k-more" id="kMore" aria-expanded="false" data-i18n-aria-label="kab.more" data-i18n-title="kab.more" aria-label="More settings" title="More settings">⋯</button>
+  <button type="button" class="btn primary" id="kGo" data-i18n="kab.toWindow">Go to the window</button>
+</footer>
+<div id="kVistaMenu" class="k-audio k-vmenu" role="dialog" data-i18n-aria-label="kab.vista.title" hidden aria-label="View">
+  <div class="k-audio-h"><span data-i18n="kab.vista.title">View</span><button type="button" class="k-x" id="kVistaX" data-i18n-aria-label="kab.audio.close" aria-label="Close">×</button></div>
+  <div class="k-vlist" id="kVistaList" role="group" data-i18n-aria-label="kab.vista.title" aria-label="View"></div>
+  <div class="k-vlock" id="kVistaLock" hidden>
+    <p class="k-acred" data-i18n="kab.vista.flight">The pomodoro is running with a flight plan, and the window shows the flight. Pick a view and the plan stops; the timer goes on.</p>
+    <div class="k-vask" id="kVistaAsk" hidden><span data-i18n="kab.vista.planAsk">The flight plan will stop; the timer will go on.</span><button type="button" class="btn primary" id="kVistaYes" data-i18n="kab.vista.planYes">OK, switch to the view</button><button type="button" class="btn" id="kVistaNo" data-i18n="kab.vista.endNo">Cancel</button></div>
+    <button type="button" class="btn" id="kPomoEnd" data-i18n="kab.vista.end">End the pomodoro</button>
+    <div class="k-vask" id="kPomoAsk" hidden><span data-i18n="kab.vista.endAsk">End the session?</span><button type="button" class="btn primary" id="kPomoEndYes" data-i18n="kab.vista.endYes">Yes, end it</button><button type="button" class="btn" id="kPomoEndNo" data-i18n="kab.vista.endNo">Cancel</button></div>
+  </div>
+  <p class="k-acred" id="kVistaInfo"></p>
+  <div class="k-vsaver">
+    <button type="button" class="btn" id="kSaverGo" data-i18n="kab.saver.start">Screensaver</button>
+    <label class="field"><span data-i18n="kab.saver.auto">Automatically</span><select id="kSaverAuto"></select></label>
+  </div>
+  <p class="k-acred" data-i18n="kab.saver.note">In the screensaver the views change every few minutes; move the mouse, touch the screen or press a key to leave.</p>
+</div>
+<div id="kFlight" class="k-flight" hidden>
+  <div class="k-fl1"><span id="kFlightL" class="k-fll"></span><span id="kFlightT" class="k-flt"></span></div>
+  <div class="k-flbar" id="kFlightBar" aria-hidden="true"></div>
+</div>
+<div id="kTip" class="k-tip" role="tooltip" hidden></div>
+<div id="kSafe" class="k-safe" role="status" hidden></div>
+<div id="kPanHint" class="k-panhint" aria-hidden="true" data-i18n="kab.panHint" hidden>← drag →</div>
+<div id="kSaverHit" class="k-saverhit" aria-hidden="true" hidden></div>
+<div id="kSaverClock" class="k-saverclock" aria-hidden="true" hidden></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/prefs.js"></script>
+<script src="js/bodies.js"></script>
+<script src="js/core.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/cabin-audio.js"></script>
+<script src="js/pomodoro.js"></script>
+<script src="js/flightplans.js"></script>
+<script src="js/flightdata.js"></script>
+<script src="js/vistas.js"></script>
+<script src="js/cabin.js"></script>
+</body>
+</html>

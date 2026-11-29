@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" data-i18n-content="meta.description" content="Real orbital mechanics in your browser: a free return around the Moon, Mars in the 2026 window, a 3D solar system and a spacecraft you fly yourself.">
+<!-- share cards (Open Graph, Twitter): the absolute addresses come from tools/deploy/site.json (tools/deploy/site-url.js),
+     the picture from tools/share/shot.js; the English page (en/, tools/deploy/en.js) has og:locale en_US -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" data-i18n-content="meta.title" content="Orbit Transfer Simulator">
+<meta property="og:locale" data-i18n-content="meta.ogLocale" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:title" data-i18n-content="meta.title" content="Orbit Transfer Simulator">
+<meta property="og:description" data-i18n-content="meta.description" content="Real orbital mechanics in your browser: a free return around the Moon, Mars in the 2026 window, a 3D solar system and a spacecraft you fly yourself.">
+<meta property="og:url" content="https://baqikk.github.io/orbital-simulator/en/">
+<meta property="og:image" content="https://baqikk.github.io/orbital-simulator/img/share/home.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" data-i18n-content="share.home.alt" content="Saturn lit from behind, its shadow on the rings, the Sun and the Milky Way beyond">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" data-i18n-content="meta.title" content="Orbit Transfer Simulator">
+<meta name="twitter:description" data-i18n-content="meta.description" content="Real orbital mechanics in your browser: a free return around the Moon, Mars in the 2026 window, a 3D solar system and a spacecraft you fly yourself.">
+<meta name="twitter:image" content="https://baqikk.github.io/orbital-simulator/img/share/home.jpg">
+<meta name="twitter:image:alt" data-i18n-content="share.home.alt" content="Saturn lit from behind, its shadow on the rings, the Sun and the Milky Way beyond">
+<link rel="canonical" href="https://baqikk.github.io/orbital-simulator/en/">
+<link rel="alternate" hreflang="tr" href="https://baqikk.github.io/orbital-simulator/">
+<link rel="alternate" hreflang="en" href="https://baqikk.github.io/orbital-simulator/en/">
+<link rel="alternate" hreflang="x-default" href="https://baqikk.github.io/orbital-simulator/en/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Orbit Transfer Simulator","description":"Real orbital mechanics in your browser: a free return around the Moon, Mars in the 2026 window, a 3D solar system and a spacecraft you fly yourself.","url":"https://baqikk.github.io/orbital-simulator/en/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta name="theme-color" content="#05080b">
+<title>Orbit Transfer Simulator</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="en/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<!-- 3D mode only: js/view3d.js imports Three.js through these names; nothing is fetched until it is picked -->
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<h1 class="sr" data-i18n="ui.title">Orbit Transfer Simulator</h1>
+<div class="app">
+  <nav class="rail" data-i18n-aria-label="ui.rail" aria-label="Windows">
+    <button class="rail-mark" type="button" id="startBtn" data-i18n-aria-label="start.reopen" data-i18n-title="start.reopen" aria-label="Start screen" title="Start screen"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="8.5" ry="4" transform="rotate(-24 10 10)"/><circle cx="10" cy="10" r="2.4" class="fill"/><circle cx="17" cy="6.6" r="1.3" class="fill acc"/></svg></button>
+    <button class="rail-btn" type="button" data-win="mission" data-i18n-aria-label="win.mission" data-i18n-data-label="rail.mission" data-i18n-title="win.mission" aria-pressed="false" aria-label="Mission" data-label="Mission" title="Mission"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="14.5" r="2"/><path d="M6.6 13.2C9 8.5 12.5 5.6 17 4.5"/><path d="M13.6 3.4 17 4.5l-1.6 3.1"/></svg></button>
+    <button class="rail-btn" type="button" data-win="bodies" data-i18n-aria-label="win.bodies" data-i18n-data-label="rail.bodies" data-i18n-title="win.bodies" aria-pressed="false" aria-label="Bodies" data-label="Bodies" title="Bodies"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="11.5" r="4.6"/><circle cx="15.6" cy="5" r="1.8"/><path d="M2.5 13.6c3.4 1.6 8.7 1 12.6-1.6" class="thin"/></svg></button>
+    <button class="rail-btn" type="button" data-win="results" data-i18n-aria-label="win.results" data-i18n-data-label="rail.results" data-i18n-title="win.results" aria-pressed="false" aria-label="Results" data-label="Results" title="Results"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M3 8.5h14M3 12.5h14M3 16.5h8"/><path d="M8 2.5v16" class="thin"/></svg></button>
+    <button class="rail-btn" type="button" data-win="overview" data-i18n-aria-label="win.overview" data-i18n-data-label="rail.overview" data-i18n-title="win.overview" aria-pressed="false" aria-label="Overview" data-label="Overview" title="Overview"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="4.5" r="2" class="fill"/><path d="M4.5 7v9M4.5 10.5h3.5M4.5 15.5h3.5" class="thin"/><path d="M10.5 10.5h6.5M10.5 15.5h6.5M8 4.5h9"/></svg></button>
+    <button class="rail-btn" type="button" data-win="transfer" data-i18n-aria-label="win.transfer" data-i18n-data-label="rail.transfer" data-i18n-title="win.transfer" aria-pressed="false" aria-label="Transfer · porkchop" data-label="Transfer" title="Transfer · porkchop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2.5v14.5h14.5" class="thin"/><ellipse cx="11" cy="9.5" rx="5" ry="3.2" transform="rotate(-32 11 9.5)"/><ellipse cx="11" cy="9.5" rx="1.7" ry="1.1" transform="rotate(-32 11 9.5)" class="fill"/></svg></button>
+    <button class="rail-btn" type="button" data-win="engine" data-i18n-aria-label="win.engine" data-i18n-data-label="rail.engine" data-i18n-title="win.engine" aria-pressed="false" aria-label="Design an engine" data-label="Engine" title="Design an engine"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 1.5h6v3.1l-1.7 2.3v.3C12.5 8.5 14.9 11 15.4 14.6H4.6C5.1 11 7.5 8.5 8.7 7.2v-.3L7 4.6z"/><path class="acc" d="M6.8 15.6h6.4L10 19.6z"/></svg></button>
+    <button class="rail-btn" type="button" data-win="gloss" data-i18n-aria-label="win.gloss" data-i18n-data-label="rail.gloss" data-i18n-title="win.gloss" aria-pressed="false" aria-label="Glossary" data-label="Glossary" title="Glossary"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h5a2 2 0 0 1 2 2v10.5a2 2 0 0 0-2-2H3z"/><path d="M17 4h-5a2 2 0 0 0-2 2v10.5a2 2 0 0 1 2-2h5z"/></svg></button>
+    <button class="rail-btn" type="button" data-win="model" data-i18n-aria-label="win.model" data-i18n-data-label="rail.model" data-i18n-title="win.model" aria-pressed="false" aria-label="Model" data-label="Model" title="Model"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 17 6.5v7L10 17.5 3 13.5v-7z"/><path d="M10 10v7.5M10 10l7-3.5M10 10 3 6.5" class="thin"/></svg></button>
+    <button class="rail-btn" type="button" data-win="credits" data-i18n-aria-label="win.credits" data-i18n-data-label="rail.credits" data-i18n-title="win.credits" aria-pressed="false" aria-label="Sources" data-label="Sources" title="Sources"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7.5L16 6v11.5H5z"/><path d="M12.5 2.5V6H16" class="thin"/><path d="M7.5 9.5h6M7.5 12.5h6M7.5 15h4" class="thin"/></svg></button>
+    <a class="rail-btn rail-cabin" href="en/kabin.html" id="railCabin" data-i18n-aria-label="ui.cabin" data-i18n-data-label="rail.cabin" data-i18n-title="ui.cabin" aria-label="Cabin · space behind the glass, radio" data-label="Cabin" title="Cabin · space behind the glass, radio"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.4 5.7h7.2c-.4 1.7-1.5 2.4-1.5 3.5 0 1.3 1.4 2.3 1.3 4.2-.1 1.8-1.3 2.6-3.4 2.6s-3.3-.8-3.4-2.6c-.1-1.9 1.3-2.9 1.3-4.2 0-1.1-1.1-1.8-1.5-3.5z" class="fill acc"/><path d="M6 3c.4 3.4 1.9 4.5 1.9 6.2 0 1.4-1.5 2.4-1.3 4.4.2 1.8 1.4 2.6 3.4 2.6s3.2-.8 3.4-2.6c.2-2-1.3-3-1.3-4.4 0-1.7 1.5-2.8 1.9-6.2z"/><path d="M3.5 17.8h13" class="thin"/></svg><span class="rail-beta" data-i18n="ui.betaTag">beta</span></a>
+    <button class="rail-btn rail-more" type="button" id="railMore" aria-expanded="false" aria-controls="railMoreList" data-i18n-aria-label="rail.more" data-i18n-data-label="rail.more" aria-label="More" data-label="More"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="1.3" class="fill"/><circle cx="10" cy="10" r="1.3" class="fill"/><circle cx="15" cy="10" r="1.3" class="fill"/></svg></button>
+    <div class="rail-more-list glass" id="railMoreList" hidden></div>
+    <span class="rail-sp"></span>
+    <button class="rail-btn rail-ver" type="button" id="notesBtn" data-i18n-aria-label="notes.link" data-i18n-data-label="rail.notes" data-i18n-title="notes.link" aria-label="Release notes" data-label="Release notes" title="Release notes"><span class="rv-t" id="notesBtnT"></span><i class="rv-dot" hidden></i></button>
+    <button class="rail-btn" type="button" id="resetWins" data-i18n-aria-label="win.reset" data-i18n-data-label="rail.reset" data-i18n-title="win.reset" aria-label="Reset windows" data-label="Reset windows" title="Reset windows"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><path d="M11.5 14a3 3 0 1 0 1-2.2" class="thin"/><path d="M11.4 10.6v2h2" class="thin"/></svg></button>
+  </nav>
+
+  <main class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true" hidden></canvas>
+    <canvas id="cv" data-i18n-aria-label="ui.canvas" aria-label="Orbit view"></canvas>
+    <div class="cam-fade" id="camFade" aria-hidden="true"></div>
+    <div class="msg" id="msg" hidden></div>
+    <div class="mission-tag glass" id="missionTag" role="status" aria-live="off"><b id="mtTitle"></b><span id="mtPhase" hidden></span></div>
+    <div class="mode-chip glass" id="modeChip"><span id="modeText" hidden></span><div class="seg chip-scene" id="wcScene" role="group" data-i18n-aria-label="wc.sceneAria" hidden aria-label="View"><button type="button" data-v="saturn" data-i18n="wc.saturn">Saturn</button><button type="button" data-v="earth" data-i18n="wc.earth">Earth–Moon</button><button type="button" data-v="tour" data-i18n="wc.tour">Tour</button></div><button type="button" class="link" id="modeBack" hidden></button></div>
+    <div class="glass livebar" id="liveBar" role="group" data-i18n-aria-label="live.aria" hidden aria-label="The map's clock">
+      <div class="live-row"><span class="live-dot" id="liveDot" aria-hidden="true"></span><span class="live-time" id="liveText" aria-live="off"></span>
+        <select id="liveRate" data-i18n-aria-label="live.rate" aria-label="Time rate">
+          <option value="live" data-i18n="live.live">Live (1×)</option><option value="60" data-i18n="live.r60">60×</option><option value="600" data-i18n="live.r600">10 min/s</option><option value="3600" data-i18n="live.r3600">1 h/s</option><option value="86400" data-i18n="live.r86400">1 day/s</option><option value="864000" data-i18n="live.r864000">10 days/s</option>
+        </select>
+        <button type="button" class="link" id="liveNow" data-i18n="live.now" hidden>Back to now</button>
+        <button type="button" class="link" id="liveMap" data-i18n="live.map" data-i18n-title="live.mapTip" hidden title="Leave the mission and show the planets where they are today, in real time">Go to the live map</button>
+      </div>
+      <div class="live-sub" id="liveSub" hidden></div>
+    </div>
+    <div class="fly-help" id="flyHelp" hidden><button class="link fly-how" type="button" id="flyHow" aria-expanded="false" aria-controls="tutList" data-i18n="tut.list">Lessons</button><div class="glass tut-list" id="tutList" hidden></div><div class="glass fly-tip fly-note" id="flyNote" role="status" aria-live="polite" hidden></div></div>
+    <div class="tut-ring" id="tutRing" aria-hidden="true" hidden></div>
+    <div class="glass tut-box" id="tutBox" role="status" aria-live="polite" hidden><div class="tut-h"><b id="tutT"></b><span id="tutN"></span></div><p id="tutText"></p><div class="tut-act" id="tutAct"><button class="link" type="button" id="tutBack" data-i18n="tut.back">Back</button><button class="link" type="button" id="tutSkip" data-i18n="tut.skip">Skip</button><button class="link" type="button" id="tutQuit" data-i18n="tut.quit">Leave the lesson</button></div><div class="tut-act" id="tutMore" hidden><button class="btn sm primary" type="button" data-i18n="tut.list">Lessons</button></div></div>
+    <div class="glass guide" id="guide" role="status" aria-live="polite" hidden><span id="guideText"></span><button class="btn sm primary" type="button" id="guideGo" data-i18n="guide.go" hidden>Continue</button></div>
+    <div class="hud-top">
+      <div class="ctrls" id="ctrls">
+        <div class="ctrl-bar" id="ctrlBar">
+          <div class="seg" id="dimSeg" role="group" data-i18n-aria-label="vw.dimAria" aria-label="2D or 3D view"><button type="button" data-v="2d" data-i18n="vw.2d">2D</button><button type="button" data-v="3d" data-i18n="vw.3d">3D</button></div>
+          <div class="vw-follow" id="vwFollow"><span class="lbl" data-i18n="vw.follow">Follow</span><div class="follow-ctl" id="followCtl"><button class="ghost follow-btn" id="followBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="followMenu"><span id="followTxt"></span><span class="vw-caret" aria-hidden="true">▾</span></button><button class="ghost follow-x" id="followX" type="button" data-i18n-aria-label="focus.release" data-i18n-title="focus.release" hidden aria-label="Stop following" title="Stop following"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button><div class="glass follow-menu" id="followMenu" hidden><div class="follow-map" id="followMap" hidden></div></div></div></div>
+          <div class="vw-row"><div class="snd-wrap"><button class="ghost snd-btn" id="sndBtn" type="button" aria-pressed="true" aria-expanded="false" aria-controls="sndPop" data-i18n-title="snd.btn" data-i18n-aria-label="snd.btn" title="Sound" aria-label="Sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path class="w" d="M13 7.2c1.2 1.6 1.2 4 0 5.6M15.3 5.2c2.2 2.8 2.2 6.8 0 9.6"/><path class="x" d="M13.2 7.5l4.5 5M17.7 7.5l-4.5 5"/></svg></button>
+            <div class="glass snd-pop" id="sndPop" role="dialog" data-i18n-aria-label="snd.title" hidden aria-label="Sound settings">
+              <label class="chk"><input type="checkbox" id="sndOn"><span data-i18n="snd.on">Sound</span></label>
+              <div class="seg snd-kind" id="sndKind" role="group" data-i18n-aria-label="snd.kind" aria-label="Ambient sound"><button type="button" data-v="deep" data-i18n="snd.deep">Deep hum</button><button type="button" data-v="rec" data-i18n="snd.rec">Space recordings</button></div>
+              <label class="snd-vol"><span data-i18n="snd.vol">Volume</span><input type="range" id="sndVol" min="0" max="100" step="1"></label>
+              <label class="chk" data-i18n-title="snd.engTip" title="A muffled rumble when the camera is near a craft with its engine running; it changes with thrust and distance"><input type="checkbox" id="sndEng"><span data-i18n="snd.eng">Engine sound (effect)</span></label>
+              <p class="snd-note" data-i18n="snd.note">There is no sound in vacuum: the hum and the engine rumble are generated effects. The space recordings are plasma waves measured by NASA probes and turned into sound (Sources).</p>
+            </div></div>
+          <button class="ghost vw-btn" id="viewBtn" type="button" aria-expanded="false" aria-controls="viewMenu" data-i18n-title="vw.menu" title="View"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/><circle cx="7" cy="6" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg><span data-i18n="vw.menu">View</span><span class="vw-caret" aria-hidden="true">▾</span></button></div>
+        </div>
+        <div class="seg vmode" id="viewMode" role="group" data-i18n-aria-label="mode.aria" aria-label="View mode">
+          <button type="button" data-v="low" data-i18n="mode.low">Low-power 2D</button>
+          <button type="button" data-v="normal" data-i18n="mode.normal">Normal 2D</button>
+          <button type="button" data-v="3d" data-i18n-title="mode.3dTip" title="3D view: drag to turn, right button or two fingers to pan, wheel or pinch to zoom"><span data-i18n="mode.3d">3D</span><em id="v3em" data-i18n="mode.loading" hidden>loading</em></button>
+        </div>
+        <div class="seg" id="frameSeg" role="group" data-i18n-aria-label="ui.frameAria" aria-label="View frame"></div>
+        <div class="seg" id="mapSeg" role="group" data-i18n-aria-label="map.scaleAria" hidden aria-label="Map scale">
+          <button type="button" data-v="lin" data-i18n="map.lin">Linear</button>
+          <button type="button" data-v="log" data-i18n="map.log">Logarithmic</button>
+        </div>
+        <div class="seg" id="sizeSeg" role="group" data-i18n-aria-label="v3.sizeAria" hidden aria-label="Body size">
+          <button type="button" data-v="real" data-i18n="v3.sizeReal" data-i18n-title="v3.sizeRealTip" title="Bodies at true size; very small ones drawn at least a few pixels">True size</button>
+          <button type="button" data-v="big" data-i18n="v3.sizeBig" data-i18n-title="v3.sizeBigTip" title="Bodies are enlarged when you look from far away (never past a quarter of the nearby orbits); they shrink to true size as you come closer">Enlarged</button>
+        </div>
+        <div class="row">
+          <div class="seg" id="followSeg" role="group" data-i18n-aria-label="ui.followAria" aria-label="Camera follow"></div>
+          <button class="ghost" id="mapBtn" type="button" aria-pressed="false" data-i18n="map.toggle" data-i18n-title="map.toggleTip" title="Solar system map (M)">Map</button>
+          <button class="ghost" id="fit" type="button" data-i18n="ui.fit">Fit</button>
+          <button class="ghost" id="topView" type="button" data-i18n="v3.top" data-i18n-title="v3.topTip" hidden title="Look down on the view plane (as in the 2D view)">Top</button>
+        </div>
+        <div class="glass focus-tag" id="focusTag" hidden><span class="lbl" data-i18n="focus.tag">Following</span><b id="focusName"></b><button type="button" class="ibtn x" id="focusOff" data-i18n-aria-label="focus.release" data-i18n-title="focus.release" aria-label="Stop following" title="Stop following"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></div>
+        <div class="glass view-menu" id="viewMenu" role="dialog" data-i18n-aria-label="vw.menu" hidden aria-label="View">
+          <div class="vm-sec" data-slot="bar"></div>
+          <div class="vm-sec"><h4 data-i18n="vw.frame">Reference frame</h4><div data-slot="frame"></div><p class="vm-note" id="frameNote"></p><button class="link" type="button" id="frameGloss" data-i18n="vw.frameGloss">In the glossary: reference frame</button></div>
+          <div class="vm-sec"><h4 data-i18n="vw.camera">Map and camera</h4><div class="vm-row" data-slot="cam"></div></div>
+          <div class="vm-sec"><h4 data-i18n="vw.show">Show</h4><div data-slot="toggles"></div></div>
+          <div class="vm-sec"><h4 data-i18n="vw.quality">Picture quality</h4><div class="seg" id="qualSeg" role="group" data-i18n-aria-label="vw.quality" aria-label="Picture quality"><button type="button" data-v="low" data-i18n="vw.low">Light</button><button type="button" data-v="normal" data-i18n="vw.normal">Normal</button></div><p class="vm-note" data-i18n="vw.lowNote">Light mode turns off the stars and glows and caps the frame rate at 30 fps; it stays smooth on low-power devices and on battery.</p></div>
+          <label class="chk vm-expert"><input type="checkbox" id="expertUi"><span data-i18n="vw.expert">Expert layout: always show every control</span></label>
+        </div>
+        <div class="glass toggles">
+          <label class="chk" id="mapMoonsWrap" hidden><input type="checkbox" id="tMoons" checked><span data-i18n="map.moons">Moons</span></label>
+          <label class="chk" id="tSoiWrap"><input type="checkbox" id="tSoi"><span data-i18n="ui.soi">Spheres of influence</span></label>
+          <label class="chk" id="tTracksWrap"><input type="checkbox" id="tTracks" checked><span data-i18n="ui.tracks">Body trails</span></label>
+          <label class="chk" id="tGridWrap" hidden><input type="checkbox" id="tGrid" checked><span data-i18n="v3.grid">Grid</span></label>
+          <label class="chk" id="tOscWrap" data-i18n-title="ui.oscTip" title="The Kepler orbit worked out from the craft's current position and velocity (osculating orbit); shows how it changes during a burn"><input type="checkbox" id="tOsc" checked><span data-i18n="ui.osc">Current orbit</span></label>
+          <label class="chk sky" id="tSkyWrap" data-i18n-title="ui.skyTip" title="Sky brightness (the Milky Way and the stars)"><span data-i18n="ui.sky">Sky</span><input type="range" id="tSky" min="0" max="200" step="5" value="100" data-i18n-aria-label="ui.skyTip" aria-label="Sky brightness (the Milky Way and the stars)"></label>
+        </div>
+      </div>
+    </div>
+    <div class="hud-bot" id="hudBot">
+      <div class="hud-row">
+      <div class="hud-left">
+        <div class="cam-stops glass" id="camStops" role="group" data-i18n-aria-label="cam.aria" hidden aria-label="Camera">
+          <button type="button" data-i="0" aria-pressed="false" data-i18n="cam.craft" data-i18n-title="cam.craftTip" title="Look at the craft up close (V)">Craft</button><button type="button" data-i="1" aria-pressed="false" data-i18n="cam.orbit" data-i18n-title="cam.orbitTip" title="The whole orbit (V)">Orbit</button><button type="button" data-i="2" aria-pressed="false" data-i18n="cam.map" data-i18n-title="cam.mapTip" title="Solar system map (M)">Map</button>
+          <i class="cs-bar" aria-hidden="true"><b id="csBar"></b></i>
+        </div>
+        <div class="caption" id="caption" hidden></div>
+      </div>
+      <section class="glass eng-panel" id="engPanel" data-i18n-aria-label="ep.aria" hidden aria-label="Engine panel">
+        <button type="button" class="ep-h" id="epTog" aria-expanded="true" aria-controls="epBody"><span class="ep-st" id="epState"></span><span class="ep-next" id="epNext"></span><svg class="ep-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5 5 3.5 8 6.5"/></svg></button>
+        <div class="ep-body" id="epBody"><canvas class="ep-sch" id="epSch" aria-hidden="true"></canvas>
+          <dl class="ep-stats"><div><dt data-i18n="ep.dv">Δv left</dt><dd id="epDv">—</dd></div><div><dt data-i18n="ep.F">Thrust</dt><dd id="epF">—</dd></div></dl></div>
+        <div class="ep-bars"><div class="ep-bar ox" id="epOx"><span class="ep-l"></span><span class="ep-t"><i></i></span><b></b></div><div class="ep-bar fuel" id="epFuel"><span class="ep-l"></span><span class="ep-t"><i></i></span><b></b></div></div>
+        <div class="ep-btns"><button type="button" class="ghost" id="epAppr" aria-pressed="false" data-i18n="appr.btn" data-i18n-title="appr.tip" title="Bring the camera close to the craft and follow it (double-click or A); Esc goes back to the view before">Close up</button><button type="button" class="ghost" id="epCut" aria-pressed="false" data-i18n="cut.btn" data-i18n-title="cut.tip" title="Open the craft's body halfway: tank levels, the fuel grain or the solid grain">Cutaway</button></div>
+      </section>
+      <section class="glass fly-node" id="flyNode" data-i18n-aria-label="fn.aria" hidden aria-label="Maneuver node">
+        <div class="fn-head"><button type="button" class="fn-top" id="fnTop" aria-expanded="true" aria-controls="fnMain" data-i18n-title="fn.fold" title="Fold or open the panel"><span id="fnSum"></span><svg class="ep-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5 5 3.5l3 3"/></svg></button><button type="button" class="ghost fn-exit" id="flyExit" data-i18n="fly.exit" data-i18n-title="fly.exitTip" title="End free flight and go to the live solar system map (the flight is not saved)">Leave free flight</button></div>
+        <div class="fn-time" role="toolbar" data-i18n-aria-label="fly.bar" aria-label="Free flight">
+          <button class="play" id="flyPause" type="button"></button>
+          <div class="seg fly-warp" id="flyWarp" role="group" data-i18n-aria-label="fly.warp" aria-label="Time warp"></div>
+          <button type="button" class="ghost" id="flyNow" data-i18n="fly.now" data-i18n-title="fly.nowTip" title="Back to real time (1×)">Now</button>
+        </div>
+        <div class="fly-info"><span id="flyDate"></span><span id="flyBody"></span></div>
+        <div class="fn-main" id="fnMain">
+        <section class="fn-g fn-geng" aria-labelledby="fnGEng">
+          <h3 class="fn-gh" id="fnGEng" data-i18n="fn.gEng">Engine and throttle</h3>
+          <label class="fn-eng fn-adv"><span data-i18n="fn.eng">Engine</span><select id="fnEng" data-i18n-aria-label="fn.engAria" aria-label="The flying craft's engine"></select></label>
+          <div class="fn-engslot" id="fnEngSlot"></div>
+          <div class="fn-man"><span class="fn-ml" data-i18n="fn.thrL">Throttle</span><button type="button" class="ghost fn-tb" id="fnThrDn" data-i18n-aria-label="fn.thrDn" data-i18n-title="fn.thrDn" aria-label="Throttle down (S)" title="Throttle down (S)">−</button><span class="fn-thrbar" aria-hidden="true"><i id="fnThrBar"></i></span><span class="fn-thr" id="fnThr" data-i18n-title="fn.thrTip" title="Throttle: W up, S down (10%), Z full, X cut"></span><button type="button" class="ghost fn-tb" id="fnThrUp" data-i18n-aria-label="fn.thrUp" data-i18n-title="fn.thrUp" aria-label="Throttle up (W)" title="Throttle up (W)">+</button><button type="button" class="ghost fn-tb" id="fnThrFull" data-i18n="fn.thrFull" data-i18n-title="fn.thrFullTip" title="Full throttle (Z)">Full</button><button type="button" class="ghost fn-tb" id="fnThrCut" data-i18n="fn.thrCut" data-i18n-title="fn.thrCutTip" title="Cut the engine (X)">Cut</button></div>
+          <div class="fn-dir fn-adv"><span class="fn-ml" data-i18n="fn.dirL">Direction</span><div class="seg fn-lock" id="fnLock" role="group" data-i18n-aria-label="fn.lockAria" aria-label="Thrust direction"></div></div>
+          <div class="fn-b fn-adv"><label class="chk" data-i18n-title="fn.autoTip" title="The engine fires by itself at each node: the burn is centered on the node, held along the node's Δv and cut off once the Δv is delivered"><input type="checkbox" id="fnAuto" checked><span data-i18n="fn.auto">Auto-fire</span></label><label class="chk" data-i18n-title="fn.fastTip" title="A change of direction takes about 1 second (when off, 3–4 s by the craft's size; scales with time warp)"><input type="checkbox" id="fnFast"><span data-i18n="fn.fast">Fast turn</span></label></div>
+          <div class="fn-attrow"><span class="fn-att" id="fnAtt" role="status" aria-live="polite"></span></div>
+          <div class="fn-orb" id="fnOrb"></div>
+          <div class="fn-simple"><button type="button" class="ghost" id="fnAdd" data-i18n="fn.add" data-i18n-title="fn.addTip" title="Place a maneuver node a quarter orbit ahead">Add node</button><button type="button" class="link fn-advb" id="fnAdv" aria-expanded="false" data-i18n="fn.adv">Advanced ▸</button></div>
+        </section>
+        <section class="fn-g fn-gtgt" aria-labelledby="fnGTgt">
+          <h3 class="fn-gh" id="fnGTgt" data-i18n="fn.gTgt">Target</h3>
+          <div class="fn-tgt"><label><select id="fnTgt" data-i18n-aria-label="fn.tgt" aria-label="Target"></select></label><button type="button" class="ghost" id="fnWin" data-i18n="fn.win" data-i18n-title="fn.winTip" disabled title="Find the departure that needs the least Δv in the coming period and suggest its node">Transfer window</button></div>
+          <ol class="fn-flow" id="fnFlow" data-i18n-aria-label="fn.flowAria" hidden aria-label="Steps to the target"><li data-k="1"></li><li data-k="2"></li><li data-k="3"></li><li data-k="4"></li><li data-k="5"></li></ol>
+          <div class="fn-tgtinfo" id="fnTgtInfo"></div>
+          <div class="fn-win"><span id="fnWinInfo"></span><button type="button" class="btn sm primary" id="fnWinGo" data-i18n="fn.winGo" hidden>Place the nodes</button></div>
+          <div class="fn-cor" id="fnCorRow" hidden><button type="button" class="ghost" id="fnCor" data-i18n="fn.cor" data-i18n-title="fn.corTip" title="Work out a small course correction node that brings the pass at the target to the altitude you want (B-plane targeting)">Suggest a correction</button><span id="fnCorInfo"></span><button type="button" class="btn sm primary" id="fnCorGo" data-i18n="fn.corGo" hidden>Place the correction</button></div>
+        </section>
+        <section class="fn-g fn-gnode" aria-labelledby="fnGNode">
+          <h3 class="fn-gh" id="fnGNode"><span data-i18n="fn.gNode">Maneuver nodes</span><span class="fn-ghb"><button type="button" class="ghost" id="fnUndo" data-i18n-title="fn.undoTip" data-i18n-aria-label="fn.undoTip" title="Undo (U)" aria-label="Undo (U)">↶</button><button type="button" class="ghost" id="fnDel" data-i18n="fn.del">Delete</button></span></h3>
+          <p class="fn-hint" id="fnHint"></p>
+          <div class="fn-body" id="fnBody" hidden>
+            <div class="fn-h"><button type="button" class="ghost fn-nav" id="fnPrev" data-i18n-aria-label="fn.prev" aria-label="Previous node">‹</button><b id="fnTitle"></b><button type="button" class="ghost fn-nav" id="fnNext" data-i18n-aria-label="fn.next" aria-label="Next node">›</button><span id="fnIn"></span></div>
+            <div class="fn-f">
+              <label class="pro"><span data-i18n="fn.pro">Prograde</span><input type="number" id="fnPro" step="1" inputmode="decimal"></label>
+              <label class="rad"><span data-i18n="fn.rad">Radial out</span><input type="number" id="fnRad" step="1" inputmode="decimal"></label>
+              <label class="nor"><span data-i18n="fn.nor">Normal</span><input type="number" id="fnNor" step="1" inputmode="decimal"></label>
+            </div>
+            <div class="fn-tot" id="fnTot"></div>
+            <div class="fn-after" id="fnAfter"></div>
+            <div class="fn-prov" id="fnProv"></div>
+            <div class="fn-burn" id="fnBurn"></div>
+            <div class="fn-warn" id="fnWarn" role="alert"></div>
+            <p class="fn-tip" data-i18n="fn.tip">Drag the handles along their directions (Shift: fine) or type the values (m/s). Drag the node's mark along the orbit to change its time. Del: delete the node.</p>
+            <button type="button" class="ghost fn-warpbtn" id="fnWarp" data-i18n="fn.warp" data-i18n-title="fn.warpTip" title="Speed up time until shortly before the burn">Warp to node</button>
+          </div>
+        </section>
+        </div>
+      </section>
+      <div class="glass readout" id="readout">
+        <div class="big" id="r-t" data-i18n="ui.tplusInit">T+ 0d 00:00:00</div>
+        <div class="date" id="r-date" hidden></div>
+        <span class="lbl" id="r-l1"></span><b id="r-v1">—</b>
+        <span class="lbl" id="r-l2"></span><b id="r-v2">—</b>
+        <span class="lbl" id="r-l3"></span><b id="r-v3">—</b>
+        <span class="lbl" id="r-l4" hidden></span><b id="r-v4" hidden>—</b>
+      </div>
+      </div>
+      <div class="glass timeline" id="timeline">
+        <button class="play" id="play" type="button"></button>
+        <div class="tl-time"><span id="tplus" data-i18n="ui.tplusInit">T+ 0d 00:00:00</span><span id="tend">/ —</span><span class="slowtag" id="slowTag" hidden></span></div>
+        <div class="scrub"><input type="range" id="scrub" min="0" max="10000" value="0" data-i18n-aria-label="ui.scrub" aria-label="Timeline"><div class="ticks" id="ticks"></div></div>
+        <div class="tl-opts">
+          <select id="speed" data-i18n-aria-label="ui.speed" aria-label="Playback speed">
+            <optgroup data-i18n-label="speed.rel" label="By mission length">
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+            </optgroup>
+            <optgroup data-i18n-label="speed.real" label="By real time">
+              <option value="r1" data-i18n="speed.r1">1× · real time</option><option value="r2">2×</option><option value="r5">5×</option><option value="r10">10×</option><option value="r20">20×</option><option value="r30">30×</option><option value="r60">60×</option>
+              <option value="r3600" data-i18n="speed.1h">1 h/s</option><option value="r21600" data-i18n="speed.6h">6 h/s</option><option value="r86400" data-i18n="speed.1d">1 d/s</option><option value="r864000" data-i18n="speed.10d">10 d/s</option><option value="r2592000" data-i18n="speed.30d">30 d/s</option>
+            </optgroup>
+          </select>
+          <label class="chk" data-i18n-title="ui.focusTip" title="Slows down at close passes and speeds up through the empty stretches"><input type="checkbox" id="focus" checked><span data-i18n="ui.focus">Follow the events</span></label>
+          <label class="chk" data-i18n-title="ui.loopTip" title="When on, starts again at the end; when off, a captured craft keeps circling in orbit"><input type="checkbox" id="loop"><span data-i18n="ui.loop">Loop</span></label>
+          <label class="chk" data-i18n-title="ui.slowTip" title="Playback slows down by itself while the engine runs: a burn takes at least a quarter of its own length on screen and at most its real length (burns over 10 minutes are squeezed to 2.5 minutes at most); it eases in and out, and the coasting in between plays at the speed you picked. For instantaneous burns the orbit's change is shown over the engine's burn time (a visual aid; in fact it is instantaneous). Recordings use the same timing."><input type="checkbox" id="slow" checked><span data-i18n="ui.slow">Slow down for burns</span></label>
+          <label class="chk" id="evStopWrap" data-i18n-title="ui.evStopTip" hidden title="In a guided mission playback stops at every event (except departure); &quot;Continue&quot; carries on"><input type="checkbox" id="evStop"><span data-i18n="ui.evStop">Stop at events</span></label>
+          <button type="button" class="ghost fly-go" id="flyGo" data-i18n="fly.go" data-i18n-title="fly.goTip" hidden title="Fly the craft yourself from this moment on: time warp, maneuver nodes and the engine">Free flight</button><button type="button" class="ghost appr-btn" id="apprBtn" aria-pressed="false" data-i18n-title="appr.tip" data-i18n="appr.btn" title="Bring the camera close to the craft and follow it (double-click or A); Esc goes back to the view before">Close up</button><button type="button" class="ghost cut-btn" id="cutBtn" aria-pressed="false" data-i18n-title="cut.tip" data-i18n="cut.btn" title="Open the craft's body halfway: tank levels, the fuel grain or the solid grain">Cutaway</button><button type="button" class="ghost rec-btn" id="recBtn" data-i18n-title="rec.tip" aria-controls="recPanel" title="Record the mission from start to end as a GIF or a video"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.2"/></svg><span data-i18n="rec.btn">Record</span></button>
+        </div>
+        <div class="appr-tip glass" id="apprTip" role="status" hidden></div>
+        <div class="glass rec-panel" id="recPanel" role="dialog" aria-labelledby="recT" hidden>
+          <div class="rec-h"><h3 id="recT" data-i18n="rec.title">Record the mission</h3><button type="button" class="ibtn x" id="recX" data-i18n-aria-label="rec.close" data-i18n-title="rec.close" aria-label="Close" title="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></div>
+          <div id="recSetup">
+            <div class="rec-row"><span data-i18n="rec.fmt">Format</span><div class="seg" id="recFmt" role="group" data-i18n-aria-label="rec.fmt" aria-label="Format"><button type="button" data-v="gif" data-i18n="rec.gif">GIF</button><button type="button" data-v="video" data-i18n="rec.video">Video</button></div></div>
+            <p class="rec-note" id="recFmtNote"></p>
+            <div class="rec-row"><span data-i18n="rec.width">Width (px)</span><div class="seg" id="recW" role="group" data-i18n-aria-label="rec.width" aria-label="Width (px)"><button type="button" data-v="480">480</button><button type="button" data-v="720">720</button><button type="button" data-v="1080">1080</button></div></div>
+            <div class="rec-row"><span data-i18n="rec.fps">Frame rate (/s)</span><div class="seg" id="recFps" role="group" data-i18n-aria-label="rec.fps" aria-label="Frame rate (/s)"><button type="button" data-v="15">15</button><button type="button" data-v="24">24</button><button type="button" data-v="30">30</button></div></div>
+            <div class="rec-row" id="recQRow"><span data-i18n="rec.q">Quality</span><div class="seg" id="recQ" role="group" data-i18n-aria-label="rec.q" aria-label="Quality"><button type="button" data-v="high" data-i18n="rec.qHigh">High</button><button type="button" data-v="std" data-i18n="rec.qStd">Standard</button></div></div>
+            <div class="rec-row"><span data-i18n="rec.frame">Framing</span><div class="seg" id="recFrame" role="group" data-i18n-aria-label="rec.frame" aria-label="Framing"><button type="button" data-v="keep" data-i18n="rec.frameKeep" data-i18n-title="rec.frameKeepTip" title="The camera stays as it is on screen; the recording is what you see">Keep the framing</button><button type="button" data-v="fit" data-i18n="rec.frameFit" data-i18n-title="rec.frameFitTip" title="For the recording the camera frames the whole mission (behind the windows too)">Fit the whole mission</button></div></div>
+            <label class="chk"><input type="checkbox" id="recTitle"><span data-i18n="rec.addTitle">Mission name and total Δv at the top left</span></label>
+            <label class="chk" data-i18n-title="rec.skyTip" title="Include the Milky Way and the stars (a bigger file; when off the background is plain dark)"><input type="checkbox" id="recSky"><span data-i18n="rec.sky">Starry background</span></label>
+            <label class="chk" id="recDitherRow" data-i18n-title="rec.ditherTip" title="Smooths color gradients with a fixed pattern; helps with the starry background, makes the file bigger on a plain one"><input type="checkbox" id="recDither"><span data-i18n="rec.dither">Dithering</span></label>
+            <p class="rec-note warn" id="recNote" role="status"></p>
+            <button type="button" class="btn primary" id="recGo" data-i18n="rec.go">Start recording</button>
+          </div>
+          <div id="recProg" hidden><progress id="recBar" max="1" value="0"></progress><p class="rec-note" id="recMsg" role="status" aria-live="polite"></p><button type="button" class="btn" id="recCancel" data-i18n="rec.cancel">Cancel</button></div>
+          <div id="recDone" hidden><p id="recDoneMsg" role="status"></p><p class="rec-note warn" id="recDoneNote"></p><button type="button" class="btn primary" id="recSave"></button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="wins" id="wins">
+    <section class="win" id="w-mission" data-win="mission" aria-labelledby="wt-mission" hidden>
+      <header class="win-h"><h2 id="wt-mission" data-i18n="win.mission">Mission</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b">
+        <div class="wiz" id="wiz">
+          <div class="wiz-pick" id="wzPick">
+            <p class="wiz-q" data-i18n="wz.q">What do you want to do?</p>
+            <button type="button" class="wiz-card" data-path="orbit"><b data-i18n="wz.orbit">Change orbit</b><span data-i18n="wz.orbitD">Around the same body: the Earth, the Moon, Mars or another planet or moon.</span></button>
+            <button type="button" class="wiz-card" data-path="go"><b data-i18n="wz.go">Go to another body</b><span data-i18n="wz.goD">To another planet or a moon; finds the cheapest departure window.</span></button>
+            <button type="button" class="wiz-card" data-path="free"><b data-i18n="wz.free">Free burn</b><span data-i18n="wz.freeD">Start from an orbit and give the Δv yourself: prograde, radial, normal.</span></button>
+            <button type="button" class="wiz-card" data-path="fly"><b data-i18n="wz.fly">Fly it yourself</b><span data-i18n="wz.flyD">Start in orbit around a body and steer the craft yourself: throttle, direction, nodes.</span></button>
+          </div>
+          <div class="wiz-fly" id="wzFly" hidden>
+            <button type="button" class="link wiz-back" id="wzFlyBack" data-i18n="wz.back">‹ What do you want to do?</button>
+            <p class="wz-d" data-i18n="fly.pickD">Where would you like to start? The craft starts in a low circular orbit around the body with a full upper stage; you go straight into free flight.</p>
+            <div class="fly-pick" id="wzFlyPick"></div>
+          </div>
+          <div class="wiz-form" id="wzForm" hidden>
+            <button type="button" class="link wiz-back" id="wzBack" data-i18n="wz.back">‹ What do you want to do?</button>
+            <div class="wiz-ex" id="wzEx" role="group" data-i18n-aria-label="wz.ex" aria-label="Examples"></div>
+            <div class="wiz-steps" id="wzSteps"></div>
+          </div>
+          <div class="wiz-res" id="wzRes" hidden></div>
+          <div class="wiz-foot" id="wzFoot" hidden>
+            <p class="wiz-err" id="wzErr" role="alert"></p>
+            <button type="button" class="btn primary wiz-go" id="wzGo" data-i18n="wz.goBtn">▶ Start the mission</button>
+          </div>
+          <button type="button" class="link wiz-expert" id="wzExpert" data-i18n="wz.expert">All settings (expert layout)</button>
+        </div>
+        <button type="button" class="link wiz-simple" id="wzSimple" data-i18n="wz.simple">← Back to the simple layout</button>
+        <details class="xsec" data-sec="mission" open><summary data-i18n="xs.mission">Mission</summary><div class="xsec-b">
+          <div class="seg full" id="kindSeg" role="group" data-i18n-aria-label="ui.kind" aria-label="Mission type">
+            <button type="button" data-v="transfer" data-i18n="ui.kind.transfer" data-i18n-title="ui.kind.transferTip" title="Transfer between bodies: 2–4 bodies, a departure burn, flyby, orbit insertion or free return">Transfer</button>
+            <button type="button" data-v="man" data-i18n="ui.kind.man" data-i18n-title="ui.kind.manTip" title="Change orbit around one body: Hohmann, bi-elliptic, plane change">Orbit maneuver</button>
+          </div>
+          <div class="seg full" id="modelSeg" role="group" data-i18n-aria-label="ui.model" aria-label="Model">
+            <button type="button" data-v="real" data-i18n="model.real" data-i18n-title="model.realTip" title="3D positions of planets and moons on a real date (JPL Kepler elements)">Real solar system</button>
+            <button type="button" data-v="simple" data-i18n="model.simple" data-i18n-title="model.simpleTip" title="Simplified model (circular, flat)">Simplified</button>
+          </div>
+          <label class="field row-field"><span data-i18n="ui.scenario">Scenario</span><select id="scenario"></select></label>
+          <p class="note" id="scNote"></p>
+          <div class="field" id="dateWrap" hidden><span id="lbl-date" data-i18n="ui.date">Departure date (UTC)</span>
+            <div class="date-row"><input type="datetime-local" id="m-date" step="60" aria-labelledby="lbl-date"><button class="btn sm" type="button" id="m-now" data-i18n="ui.now" data-i18n-title="ui.nowTip" title="Set the departure to now">Now</button></div>
+            <small class="warn" id="dateWarn" hidden></small>
+          </div>
+        </div></details>
+        <div class="mvwrap" id="mvWrap" hidden>
+          <details class="xsec" data-sec="orbits" open><summary data-i18n="xs.orbits">Central body and orbits</summary><div class="xsec-b">
+            <label class="field row-field"><span data-i18n="mv.body">Central body</span><select id="mv-body"></select></label>
+            <fieldset class="mvbox">
+              <legend data-i18n="mv.start">Initial orbit</legend>
+              <div class="grid3">
+                <label class="field"><span id="lbl-hp0"></span><input type="number" id="mv-hp0" step="any" min="0"></label>
+                <label class="field"><span id="lbl-ha0"></span><input type="number" id="mv-ha0" step="any" min="0"></label>
+                <label class="field"><span data-i18n="mv.inc">Inclination i (°)</span><input type="number" id="mv-i0" step="any" min="0" max="180"></label>
+              </div>
+            </fieldset>
+            <fieldset class="mvbox" id="mvBurnBox" hidden>
+              <legend data-i18n="mv.burn">Burn</legend>
+              <div class="seg full" id="mvAtSeg" role="group" data-i18n-aria-label="mv.at" aria-label="Burn point">
+                <button type="button" data-v="0" id="mvAt0"></button>
+                <button type="button" data-v="1" id="mvAt1"></button>
+              </div>
+              <div class="grid2">
+                <label class="field"><span data-i18n="mv.T">Duration (s)</span><input type="number" id="mv-T" step="any" min="0"></label>
+                <label class="field"><span data-i18n="mv.dir">Direction</span><select id="mv-dir">
+                  <option value="pro" data-i18n="mv.dir.pro">Prograde (along the velocity)</option><option value="retro" data-i18n="mv.dir.retro">Retrograde (against the velocity)</option>
+                  <option value="norm" data-i18n="mv.dir.norm">Normal (orbit normal)</option><option value="anti" data-i18n="mv.dir.anti">Antinormal</option>
+                  <option value="out" data-i18n="mv.dir.out">Radial out</option><option value="in" data-i18n="mv.dir.in">Radial in</option>
+                </select></label>
+              </div>
+              <small class="mv-hint" id="mvBurnHint"></small>
+            </fieldset>
+            <fieldset class="mvbox" id="mvTargetBox">
+              <legend data-i18n="mv.target">Target orbit</legend>
+              <div class="grid3">
+                <label class="field"><span id="lbl-hp1"></span><input type="number" id="mv-hp1" step="any" min="0"></label>
+                <label class="field"><span data-i18n="mv.ecc">Eccentricity e</span><input type="number" id="mv-e1" step="any" min="0" max="0.99"></label>
+                <label class="field"><span data-i18n="mv.inc">Inclination i (°)</span><input type="number" id="mv-i1" step="any" min="0" max="180"></label>
+              </div>
+              <small class="mv-hint" id="mvHa"></small>
+            </fieldset>
+          </div></details>
+          <details class="xsec" data-sec="method" open><summary data-i18n="xs.method">Method</summary><div class="xsec-b">
+            <div class="field"><span data-i18n="mv.type">Maneuver</span>
+              <div class="seg full" id="mvTypeSeg" role="group" data-i18n-aria-label="mv.type" aria-label="Maneuver">
+                <button type="button" data-v="hohmann" data-i18n="mv.type.hohmann" data-i18n-title="mv.type.hohmannTip" title="Two burns at the apsides: the transfer ellipse touches one orbit at its periapsis and the other at its apoapsis">Hohmann</button>
+                <button type="button" data-v="bielliptic" data-i18n="mv.type.bielliptic" data-i18n-title="mv.type.biellipticTip" title="Three burns: first to an intermediate apoapsis beyond the target, then down to the target. Can be cheaper than Hohmann when the radius ratio is over 11.94, and always is over 15.58">Bi-elliptic</button>
+                <button type="button" data-v="spiral" data-i18n="mv.type.spiral" data-i18n-title="mv.type.spiralTip" title="Low thrust: a many-revolution spiral with a continuous burn (Edelbaum steering); the initial and target orbits must be circular">Spiral</button>
+                <button type="button" data-v="burn" data-i18n="mv.type.burn" data-i18n-title="mv.type.burnTip" title="The other way round: fire at an apsis for a set time and see the orbit you get and the propellant used">Single burn</button>
+              </div>
+            </div>
+            <label class="field" id="mvRbWrap" hidden><span id="lbl-rb"></span><input type="number" id="mv-rb" step="any" min="0"></label>
+            <small class="mv-hint" id="mvSpiralHint" hidden></small>
+            <div class="field" id="mvPlaneWrap"><span data-i18n="mv.plane">Plane change</span>
+              <div class="seg full" id="mvPlaneSeg" role="group" data-i18n-aria-label="mv.plane" aria-label="Plane change">
+                <button type="button" data-v="comb" data-i18n="mv.plane.comb" data-i18n-title="mv.plane.combTip" title="The plane change is spread over the burns so the total Δv is lowest">Combined</button>
+                <button type="button" data-v="sep" data-i18n="mv.plane.sep" data-i18n-title="mv.plane.sepTip" title="The inclination is changed with its own burn, at the slowest node on the way (e.g. at the transfer apoapsis)">Separate</button>
+              </div>
+            </div>
+          </div></details>
+          <details class="xsec" data-sec="vehicle"><summary data-i18n="xs.vehicle">Vehicle and engine</summary><div class="xsec-b">
+            <fieldset class="mvbox">
+              <label class="field row-field"><span data-i18n="mv.veh">Vehicle</span><select id="mv-veh"></select></label>
+              <button type="button" class="link mv-eng" id="mvEng"></button>
+              <div class="seg full" id="mvThrSeg" role="group" data-i18n-aria-label="mv.thrust" aria-label="Thrust model">
+                <button type="button" data-v="imp" data-i18n="mv.thrust.imp" data-i18n-title="mv.thrust.impTip" title="The velocity changes at once (the burn is very short compared with the orbit)">Instantaneous burn</button>
+                <button type="button" data-v="fin" data-i18n="mv.thrust.fin" data-i18n-title="mv.thrust.finTip" title="Integrated with the engine's thrust and a falling mass; the burn time, the burn arc and the loss against an instantaneous burn are worked out">Finite burn</button>
+              </div>
+              <div class="grid2">
+                <label class="field"><span data-i18n="mv.m0">Wet mass (kg)</span><input type="number" id="mv-m0" step="any" min="0"></label>
+                <label class="field"><span data-i18n="mv.md">Dry mass (kg)</span><input type="number" id="mv-md" step="any" min="0"></label>
+                <label class="field"><span data-i18n="mv.isp">Isp (s)</span><input type="number" id="mv-isp" step="any" min="0"></label>
+                <label class="field" id="mvFWrap"><span data-i18n="mv.F">Thrust F (N)</span><input type="number" id="mv-F" step="any" min="0"></label>
+              </div>
+              <div class="grid3" id="mvLimWrap">
+                <label class="field" data-i18n-title="mv.tMaxTip" title="The longest single burn (0 = no limit). With finite burns, the planner splits each burn into pieces of at most this length."><span data-i18n="mv.tMax">Longest burn (s)</span><input type="number" id="mv-tMax" step="any" min="0"></label>
+                <label class="field" data-i18n-title="mv.nMaxTip" title="A limit on the total number of burns (optional; 0 = no limit)"><span data-i18n="mv.nMax">Most burns</span><input type="number" id="mv-nMax" step="1" min="0"></label>
+                <label class="field" data-i18n-title="mv.waitTip" title="The shortest time between two burns (optional; 0 = none)"><span data-i18n="mv.wait">Wait (s)</span><input type="number" id="mv-wait" step="any" min="0"></label>
+              </div>
+              <small class="mv-hint" id="mvLimHint" hidden></small>
+              <div class="veh-save">
+                <input type="text" id="mv-vname" maxlength="40" data-i18n-placeholder="mv.vname" data-i18n-aria-label="mv.vname" placeholder="Vehicle name" aria-label="Vehicle name">
+                <button class="btn sm" type="button" id="mvVehSave" data-i18n="mv.vsave">Save</button>
+                <button class="btn sm" type="button" id="mvVehDel" data-i18n="mv.vdel" hidden>Delete</button>
+              </div>
+              <div class="field" id="mvSteerWrap"><span data-i18n="mv.steer">Steering</span>
+                <div class="seg full" id="mvSteerSeg" role="group" data-i18n-aria-label="mv.steer" aria-label="Steering">
+                  <button type="button" data-v="local" data-i18n="mv.steer.local" data-i18n-title="mv.steer.localTip" title="The thrust turns at a fixed ratio to the velocity direction and the orbit normal; for an in-plane burn it is exactly along the velocity">Follows the velocity</button>
+                  <button type="button" data-v="inertial" data-i18n="mv.steer.inertial" data-i18n-title="mv.steer.inertialTip" title="The thrust points along the instantaneous burn's Δv and stays fixed in space through the burn">Fixed direction</button>
+                </div>
+              </div>
+              <small class="mv-hint" id="mvAvail"></small>
+              <small class="mv-hint" id="mvFinHint" hidden></small>
+            </fieldset>
+          </div></details>
+          <details class="xsec" data-sec="mvadv"><summary data-i18n="xs.adv">Advanced settings</summary><div class="xsec-b">
+            <div class="grid2 mv-row">
+              <label class="field" id="mvKWrap" data-i18n-title="mv.kTip" title="Each burn is split into k equal pieces over successive passes (multi-burn). With instantaneous burns the total Δv stays the same and the time grows."><span data-i18n="mv.k">Burn pieces k</span><input type="number" id="mv-k" min="1" max="8" step="1"></label>
+              <label class="chk" data-i18n-title="mv.j2Tip" title="The pull from the body's oblateness: nodal regression and apsidal rotation. J2 and equatorial radius from the NASA NSSDCA fact sheets."><input type="checkbox" id="mv-j2"><span data-i18n="mv.j2">J2 (oblateness)</span></label>
+            </div>
+                <label class="field" data-i18n-title="mv.O0Tip" title="The initial orbit's ascending node, in the equatorial frame. The periapsis is at this node (ω₀ = 0); every burn is made on this line of nodes."><span data-i18n="mv.O0">Longitude of the ascending node Ω₀ (°)</span><input type="number" id="mv-O0" step="any"></label>
+          </div></details>
+        </div>
+        <div class="trwrap" id="trWrap">
+        <details class="xsec" data-sec="target" open><summary data-i18n="xs.target">Mission type and altitudes</summary><div class="xsec-b">
+          <div class="field"><span data-i18n="ui.missionType">Mission type</span>
+            <div class="seg full" id="modeSeg" role="group" data-i18n-aria-label="ui.missionType" aria-label="Mission type">
+              <button type="button" data-v="flyby" data-i18n="ui.mode.flyby">Flyby</button>
+              <button type="button" data-v="capture" data-i18n="ui.mode.capture">Orbit insertion</button>
+              <button type="button" data-v="free" data-i18n="ui.mode.free">Free return</button>
+            </div>
+          </div>
+          <div class="aero" id="aeroWrap" hidden>
+            <label class="chk" data-i18n-title="ui.aeroTip" title="On arrival the atmosphere takes off the extra speed; one burn at apoapsis raises the periapsis."><input type="checkbox" id="m-aero"><span data-i18n="ui.aero">Aerobraking (aerocapture)</span></label>
+            <label class="field" id="atmWrap" hidden><span data-i18n="ui.hAtm">Atmosphere pass (km)</span><input type="number" id="m-hAtm" step="any" min="0"></label>
+            <small class="aero-hint" id="atmHint"></small>
+          </div>
+          <div class="grid2">
+            <label class="field"><span data-i18n="ui.park">Parking altitude (km)</span><input type="number" id="m-h0" step="any"></label>
+            <label class="field"><span id="lbl-hB"></span><input type="number" id="m-hB" step="any"></label>
+            <label class="field" id="retWrap"><span id="lbl-hRet"></span><input type="number" id="m-hRet" step="any"></label>
+          </div>
+        </div></details>
+        <details class="xsec" data-sec="burn" open><summary data-i18n="xs.burn">Departure burn</summary><div class="xsec-b">
+          <div class="field"><span id="lbl-theta" data-i18n="ui.theta">Burn angle θ (°) · from the departure→target line</span>
+            <div class="combo"><input type="range" id="m-theta-r" min="-180" max="180" step="0.01" data-i18n-aria-label="ui.thetaRange" aria-label="Burn angle slider"><input type="number" id="m-theta" step="any" data-i18n-aria-label="ui.thetaNum" aria-label="Burn angle"></div>
+          </div>
+          <div class="field"><span data-i18n="ui.dv">Departure Δv (m/s) · tangential, prograde</span>
+            <div class="combo"><input type="range" id="m-dv-r" step="0.1" data-i18n-aria-label="ui.dvRange" aria-label="Δv slider"><input type="number" id="m-dv" step="any" data-i18n-aria-label="ui.dvNum" aria-label="Δv"></div>
+          </div>
+        </div></details>
+        <details class="xsec" data-sec="tradv"><summary data-i18n="xs.adv">Advanced settings</summary><div class="xsec-b">
+              <div class="field"><span data-i18n="ui.side">Pass direction around the target</span>
+                <div class="seg full" id="sideSeg" role="group" data-i18n-aria-label="ui.sideAria" aria-label="Pass direction">
+                  <button type="button" data-v="0" data-i18n="ui.side.any">Either</button>
+                  <button type="button" data-v="1" data-i18n="ui.side.pro">Prograde</button>
+                  <button type="button" data-v="-1" data-i18n="ui.side.retro">Retrograde</button>
+                </div>
+                <small id="sideHint" data-i18n="ui.sideHint">On a free return, a retrograde pass draws a figure 8 (an S) in the rotating frame.</small>
+              </div>
+              <div class="grid2">
+                <label class="field" id="t0Wrap"><span data-i18n="ui.t0">Departure time t₀ (days)</span><input type="number" id="m-t0" step="any"></label>
+                <label class="field" id="betaWrap" hidden data-i18n-title="ui.betaTip" title="The parking orbit's tilt to the mission plane at the burn point. The solver sets it for interplanetary transfers."><span id="lbl-beta" data-i18n="ui.beta">Out-of-plane angle β (°)</span><input type="number" id="m-beta" step="any" min="-90" max="90"></label>
+                <label class="field"><span data-i18n="ui.dur">Simulation length (days)</span><input type="number" id="m-dur" step="any" min="0.01"></label>
+              </div>
+              <label class="chk"><input type="checkbox" id="m-auto"><span data-i18n="ui.auto">Automatic length</span></label>
+        </div></details>
+        <div class="actions">
+          <button class="btn" id="hohmann" type="button" data-i18n="ui.hohmann">Hohmann estimate</button>
+          <button class="btn primary" id="solve" type="button" data-i18n="ui.solve">Solve for the target</button>
+        </div>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="win" id="w-bodies" data-win="bodies" aria-labelledby="wt-bodies" hidden>
+      <header class="win-h"><h2 id="wt-bodies" data-i18n="win.bodies">Bodies</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b">
+        <div class="bodies" id="bodies"></div>
+        <button class="btn add" id="addBody" type="button" data-i18n="ui.addBody">+ Add body</button>
+        <p class="err" id="err" hidden></p>
+      </div>
+    </section>
+
+    <section class="win" id="w-results" data-win="results" aria-labelledby="wt-results" hidden>
+      <header class="win-h"><h2 id="wt-results" data-i18n="win.results">Results</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b">
+        <span class="chip warn" id="chip">—</span>
+        <table class="ov"><tbody id="res"></tbody></table>
+      </div>
+    </section>
+
+    <section class="win" id="w-overview" data-win="overview" aria-labelledby="wt-overview" hidden>
+      <header class="win-h"><h2 id="wt-overview" data-i18n="win.overview">Overview</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b">
+        <p class="note" data-i18n="ov.hint">Click a name: follows a body in the mission, or centers one that is not on the map.</p>
+        <table class="otree">
+          <thead><tr><th scope="col" data-i18n="ov.body">Body</th><th scope="col" class="ot-d" data-i18n="ov.dist" data-i18n-title="ov.distTip" title="Planets: to the Sun; moons: to their planet. At the date on the timeline.">Distance</th><th scope="col" class="ot-p" data-i18n="ov.dep">Departure</th><th scope="col" class="ot-p" data-i18n="ov.tgt">Target</th></tr></thead>
+          <tbody id="ovBody"></tbody>
+        </table>
+        <p class="status" id="ovStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="win" id="w-transfer" data-win="transfer" aria-labelledby="wt-transfer" hidden>
+      <header class="win-h"><h2 id="wt-transfer" data-i18n="win.transfer">Transfer · porkchop</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b">
+        <p class="note" id="pcPair"></p>
+        <div id="pcBody">
+          <div class="seg full" id="pcMetric" role="group" data-i18n-aria-label="pc.metricAria" aria-label="Color measure">
+            <button type="button" data-v="dv" data-i18n="pc.m.dv">Total Δv</button>
+            <button type="button" data-v="c3" data-i18n="pc.m.c3">Departure C3</button>
+            <button type="button" data-v="va" data-i18n="pc.m.va">Arrival v∞</button>
+          </div>
+          <div class="pc-plot" id="pcPlot"><canvas id="pcCv" tabindex="0" data-i18n-aria-label="pc.canvas" aria-label="Porkchop plot: transfer cost by departure date and flight time. Move with the arrow keys, Enter sets up the mission."></canvas></div>
+          <div class="pc-scale" aria-hidden="true"><span id="pcLo"></span><i id="pcRamp"></i><span id="pcHi"></span></div>
+          <table class="ov pc-info"><caption id="pcInfoCap"></caption><tbody id="pcInfo"></tbody></table>
+          <details class="adv">
+            <summary data-i18n="pc.range">Range</summary>
+            <div class="adv-b">
+              <div class="grid2">
+                <label class="field"><span data-i18n="pc.d0">Departure from</span><input id="pc-d0"></label>
+                <label class="field"><span data-i18n="pc.d1">Departure to</span><input id="pc-d1"></label>
+                <label class="field"><span data-i18n="pc.f0">Shortest flight (days)</span><input type="number" id="pc-f0" step="any" min="0.01"></label>
+                <label class="field"><span data-i18n="pc.f1">Longest flight (days)</span><input type="number" id="pc-f1" step="any" min="0.01"></label>
+              </div>
+              <div class="pc-act">
+                <button class="btn sm" type="button" id="pcPrev" data-i18n="pc.prev">◀ Previous window</button>
+                <button class="btn sm" type="button" id="pcNext" data-i18n="pc.next">Next window ▶</button>
+                <button class="btn sm" type="button" id="pcReset" data-i18n="pc.reset">Default</button>
+              </div>
+            </div>
+          </details>
+          <p class="note" data-i18n="pc.hint">Click a point: the mission is set up with that date and flight time, then settled on the target in the N-body simulation.</p>
+        </div>
+        <p class="status" id="pcStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="win" id="w-engine" data-win="engine" aria-labelledby="wt-engine" hidden>
+      <header class="win-h"><h2 id="wt-engine" data-i18n="win.engine">Design an engine</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b eng">
+        <div class="eng-sch"><canvas id="engSch" role="img" data-i18n-aria-label="eng.schAria" aria-label="Side cutaway of the engine: tanks, feed lines, combustion chamber and nozzle"></canvas></div>
+        <div class="eng-act"><button type="button" class="ghost" id="engPlay" aria-pressed="false" data-i18n="eng.play">▶ Play</button><button type="button" class="ghost appr-btn" id="engAppr" aria-pressed="false" data-i18n="appr.btn">Close up</button><button type="button" class="ghost cut-btn" id="engCut" aria-pressed="false" data-i18n="cut.btn">Cutaway</button></div>
+        <div class="seg full" id="engType" role="group" data-i18n-aria-label="eng.type" aria-label="Engine type"><button type="button" data-v="liq" data-i18n="eng.t.liq">Liquid</button><button type="button" data-v="hyb" data-i18n="eng.t.hyb">Hybrid</button><button type="button" data-v="sol" data-i18n="eng.t.sol">Solid</button><button type="button" data-v="mono" data-i18n="eng.t.mono">Monopropellant</button></div>
+        <div class="eng-ask" id="engAsk" role="alertdialog" hidden><span data-i18n="eng.askType">Change the values to this type's defaults?</span><button type="button" class="btn primary sm" id="engAskYes" data-i18n="eng.askYes">Yes, change them</button><button type="button" class="btn sm" id="engAskNo" data-i18n="eng.askNo">No, keep my values</button></div>
+        <div class="grid2">
+          <label class="field"><span data-i18n="eng.preset">Ready-made engine</span><select id="engPre"></select></label>
+          <label class="field"><span data-i18n="eng.prop">Propellant</span><select id="engProp"></select></label>
+        </div>
+        <div class="grid2"><label class="field"><span data-i18n="eng.F">Vacuum thrust (N)</span><input type="text" inputmode="decimal" id="eng-F" autocomplete="off"></label><label class="field"><span data-i18n="eng.isp">Vacuum Isp (s)</span><input type="text" inputmode="decimal" id="eng-isp" autocomplete="off"></label></div>
+        <div class="field" id="engPmW"><span data-i18n="eng.pm">Propellant mass</span><div class="seg full" id="engPm" role="group" data-i18n-aria-label="eng.pm" aria-label="Propellant mass"><button type="button" data-v="tot" data-i18n="eng.pm.tot">Total + O/F</button><button type="button" data-v="split" data-i18n="eng.pm.split">Fuel + oxidizer</button></div></div>
+        <div class="grid2"><label class="field" id="eng-ofW"><span data-i18n="eng.of">O/F (by mass)</span><input type="text" inputmode="decimal" id="eng-of" autocomplete="off"></label><label class="field" id="eng-mpW"><span data-i18n="eng.mp">Propellant (kg)</span><input type="text" inputmode="decimal" id="eng-mp" autocomplete="off"></label><label class="field" id="eng-mfW"><span data-i18n="eng.mf">Fuel (kg)</span><input type="text" inputmode="decimal" id="eng-mf" autocomplete="off"></label><label class="field" id="eng-moxW"><span data-i18n="eng.mox">Oxidizer (kg)</span><input type="text" inputmode="decimal" id="eng-mox" autocomplete="off"></label><label class="field"><span data-i18n="eng.md">Dry mass (kg)</span><input type="text" inputmode="decimal" id="eng-md" autocomplete="off"></label></div>
+        <div class="field" id="engSolW"><span data-i18n="eng.grain">Grain (thrust profile)</span><div class="seg full" id="engGrain" role="group" data-i18n-aria-label="eng.grain" aria-label="Grain (thrust profile)"><button type="button" data-v="bates" data-i18n="eng.g.bates">BATES · flat</button><button type="button" data-v="tube" data-i18n="eng.g.tube">Circular port · rising</button><button type="button" data-v="rod" data-i18n="eng.g.rod">Burning from outside · falling</button></div></div>
+        <details class="adv" id="engHybW" open><summary data-i18n="eng.hybH">Fuel grain</summary><div class="adv-b"><label class="field"><span data-i18n="eng.r0">Initial port radius (cm)</span><input type="text" inputmode="decimal" id="eng-r0" autocomplete="off"></label><small class="mv-hint" id="engHybD"></small></div></details>
+        <small class="mv-hint warn" id="engErr" role="status" hidden></small>
+        <ul class="eng-warn" id="engWarn" role="status" hidden></ul>
+        <dl class="eng-out" id="engOut"></dl>
+        <div class="eng-chart"><canvas id="engCv" aria-hidden="true"></canvas><canvas id="engCvP" aria-hidden="true"></canvas></div>
+        <small class="mv-hint" id="engChartNote" aria-live="polite"></small>
+        <table class="eng-burns" id="engBurns"></table>
+        <div class="eng-act"><button type="button" class="btn primary sm" id="engApply" data-i18n="eng.apply">Apply to the mission</button><span class="eng-fly" id="engFlyW"><button type="button" class="btn sm" id="engFly" data-i18n="eng.fly" data-i18n-title="eng.flyTip" title="Start free flight in a low orbit around the chosen body with this engine">Fly it yourself</button><select id="engFlyBody" data-i18n-aria-label="eng.flyBody" aria-label="The body where free flight starts"></select></span><input type="text" id="eng-name" data-i18n-placeholder="eng.namePh" data-i18n-aria-label="eng.namePh" autocomplete="off" placeholder="Engine name" aria-label="Engine name"><button type="button" class="btn sm" id="engSave" data-i18n="eng.save">Save</button><button type="button" class="ghost" id="engDel" data-i18n="eng.del" hidden>Delete</button></div>
+        <small class="mv-hint" id="engNote" role="status"></small>
+      </div>
+    </section>
+    <section class="win" id="w-gloss" data-win="gloss" aria-labelledby="wt-gloss" hidden>
+      <header class="win-h"><h2 id="wt-gloss" data-i18n="win.gloss">Glossary</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b gloss">
+        <input type="text" id="glossQ" data-i18n-placeholder="ui.glossPlaceholder" data-i18n-aria-label="ui.glossSearch" autocomplete="off" placeholder="Search terms: SOI, aphelion, Δv…" aria-label="Search terms">
+        <div class="gloss-body" id="glossBody"></div>
+      </div>
+    </section>
+
+    <section class="win" id="w-model" data-win="model" aria-labelledby="wt-model" hidden>
+      <header class="win-h"><h2 id="wt-model" data-i18n="win.model">Model</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b model">
+        <p class="model-ver"><span id="modelVer"></span> · <button type="button" class="link" id="modelNotes"><span data-i18n="notes.link">Release notes</span><i class="rv-dot" hidden></i></button></p>
+        <p class="copy-note" data-i18n="copy">© 2026 Ahmet Baki Kırışgil · All rights reserved. Third-party components under their own licenses (Sources).</p>
+        <details class="adv" open>
+          <summary data-i18n="about.h">About</summary>
+          <p data-i18n="about.p1">Orbit Transfer Simulator is a free space travel simulator that runs in your browser. Pick two to four bodies and set a departure burn; the craft's path is computed and played back like a video. Nothing to install: every calculation runs in your browser.</p>
+          <p data-i18n="about.p2">The real solar system model computes the positions of planets and moons on the date you pick from NASA JPL Kepler elements (1800–2050). In the simplified model the orbits are circular and flat, and you enter the masses and radii yourself to try out the ideas. The physics is three-dimensional; you can watch it as a 2D projection or in 3D with Three.js.</p>
+          <p data-i18n="about.p3">A Hohmann transfer is the transfer between two circular orbits that needs the least Δv. Lambert's problem finds the orbit that goes between two points in a given time; the simulator uses it for interplanetary transfers and draws a porkchop plot of Δv, C3 and arrival speed against departure date and flight time. Click a point on the plot and the path is solved again in an N-body model, with the pull of the Sun and the planets.</p>
+          <p data-i18n="about.p4">The ready-made scenarios include the Earth–Moon free return (figure 8 and S shapes), lunar orbit insertion, Earth–Mars in the 2026 window, Earth–Venus and Ganymede–Callisto. The results windows show the capture burn, aerobraking, the apsides (perigee, apogee, periapsis), the Δv breakdown and the orbit traced after capture.</p>
+          <p data-i18n="about.p5">In an orbit maneuver mission you change orbit around one planet or the Moon: Hohmann and bi-elliptic transfers, separate or combined plane changes and burns split into pieces. The initial orbit can be elliptical; Δv, transfer time and, by the rocket equation, the propellant mass are computed, and with the optional J2 oblateness you see nodal regression and Sun-synchronous orbits.</p>
+        </details>
+        <p data-i18n="ui.model1">The real solar system is computed in 3D. Planets are placed with the Kepler elements of JPL's "Approximate Positions of the Planets", Table 1 (J2000 mean ecliptic, valid 1800–2050), moons with JPL mean elements (the Moon relative to the ecliptic, the other moons to their local Laplace plane). Ceres and Vesta use the osculating elements of the JPL Small-Body Database for a 2026 epoch as a fixed ellipse; planetary perturbations make them drift from their true positions away from that date (by 2000 and 2050, Ceres ≈ 2°, Vesta ≈ 1.3°). Kepler's equation is solved by Newton–Raphson. Mean elements leave out the periodic terms, so the Moon can be off by a few thousand km.</p>
+        <p data-i18n="ui.model2">Simplified model: each body moves on a circular, flat Kepler orbit around the parent you pick. Both models keep the barycenters.</p>
+        <p data-i18n="ui.model3">Only the craft's path is integrated numerically (Dormand–Prince 5(4), adaptive step); the pull of every selected body counts, but the craft does not pull the bodies. Burns are instantaneous and there is no atmosphere.</p>
+        <p data-i18n="ui.model4">The solver first sweeps the burn angle, then uses Levenberg–Marquardt to fit Δv, θ, t₀ if needed and, for interplanetary transfers in the real model, the out-of-plane angle β to the target altitudes. In the 2D view the inertial frame is projected onto the ecliptic and the two-body frames onto the mission plane.</p>
+        <p data-i18n="ui.model5">Lambert and porkchop: when the departure and target bodies orbit the same body, a Lambert arc between their centers (Izzo 2015) is solved for each departure date and flight time. Δv is the escape from the parking orbit plus insertion into a circular orbit at the target (with aerobraking, only the periapsis raise). This is a patched-conic estimate: click a point on the plot and the mission is set up, then B-plane targeting and Levenberg–Marquardt in the N-body simulation hit the target altitude and arrival time. Aerobraking is taken as instantaneous; the atmosphere pass altitudes are AMAT values (A. P. Girija).</p>
+        <p data-i18n="ui.model6">The 3D view draws the same physics differently. Bodies are at their true size (very small ones at least a few pixels); you can have them enlarged when you look from far away. Day and night sides follow the Sun's true direction (when the Sun is not in the mission, the real model takes it from the ephemeris). The grid shows the ecliptic in the inertial view and the mission plane in the other views. Planets turn with their IAU pole directions and rotations (NAIF); synchronous moons keep facing their parents. Textures load in normal 2D and 3D mode once a body is more than a few pixels on screen.</p>
+        <p data-i18n="ui.model7">Orbit maneuver: one central body (the planets and the Moon), two-body gravity and optional J2 oblateness; no other bodies, atmosphere or solar pressure. Altitudes are measured from the body's equatorial radius and inclinations from its equator (for the Earth the J2000 equator and vernal equinox, for the others the IAU pole; J2 and equatorial radius from the NASA NSSDCA fact sheets). The initial orbit has its periapsis at the ascending node; every burn is made on this line of nodes, at the apsides, and the plane change turns about this line (Ω stays the same). Δv values come from the analytic formulas of Vallado and Curtis, then the path is integrated; each burn is recomputed from the current state for the target apsis, so it lands on the target with J2 on too. The propellant mass comes from the Tsiolkovsky equation (g₀ = 9.80665 m/s²). Finite burn: integrated with the mass flow; the burn is centered on the apsis by Δv and cut off at the target (semi-major axis or inclination), not after a set time; the start time and the out-of-plane angle are set to hold the apsis line, the node and the inclination. The small error left is taken up by an instantaneous correction at the end; the loss is the difference from an instantaneous flight of the same plan. Spiral: Edelbaum steering between circular orbits (the out-of-plane angle changes with Δv and switches sign at the opposite nodes); computed in a Web Worker.</p>
+        <p data-i18n="ui.model8">Looks (drawing only): sharper textures load as a body grows on screen (at most 2048 pixels wide in 2D, 4096 in 3D); relief (the Moon, Mars, Mercury) comes from real height maps, not exaggerated, and craters cast shadows by the Sun's angle. On the Earth the clouds drift slowly east (for show; not real wind), the city lights are shown on the night side with their own exposure (at true scale they are about 100,000 times fainter than daylight), and the Sun glints only off water. The hazy limb of Venus and Titan is a single-scattering atmosphere shell (approximate values from the literature). The transparency of Saturn's rings comes from Voyager 2 stellar occultation data; with the light from behind, the dense B ring goes dark and the C ring and the Cassini Division light up. The sky is a real star map (the Milky Way and the bright stars); the Sun's glare fades when it passes behind a body. If your device slows down, these effects switch off in turn: first the glare and the clouds, then the relief, then the sharp textures.</p>
+        <p data-i18n="ui.model9">The cabin's flight plans (pomodoro): the paths are this simulator's solutions (the Earth–Moon free return and Earth–Mars scenarios; the legs between the moons of Saturn and Jupiter are Lambert arcs corrected in N-body). During a focus session the craft follows the leg; mission time is squeezed into the session and bent by the target's size in the window, so the target grows evenly through the session (not only in the last minutes). The circular orbits during breaks are for show (on a free return the craft does not stay at the Moon); during a break mission time stops and the bodies move on for the length of the orbit. The view through the glass is drawn from the craft's position, at true sizes.</p>
+        <p data-i18n="ui.model10">The cabin's ready-made views (with no flight plan, and in the screensaver): the bodies, their sizes and lighting come from the real model (JPL mean elements); the camera's path is for show. Saturn and Jupiter are at the live date, their moons moving 60 and 120 times faster. Earthrise is shown at the moment of Apollo 8 (Dec 24, 1968, 16:40 UTC) from a circular orbit 110 km above the Moon, at true speed and with an 18° narrow field of view (telephoto); the Phobos pass is over the day side of Mars, from a camera moving with Phobos, at true speed; the Milky Way view drifts along the galactic equator.</p>
+        <p data-i18n="ui.model11">Engine: thrust and Isp are vacuum values, constant for liquid and monopropellant engines. Hybrid: the oxidizer flow is constant and the fuel grain's port grows as ṙ = a·G_ox^n (a, n from published measurements); the thrust and O/F you enter are averages, the grain's ρ·L is chosen so the fuel you entered is used up exactly when the oxidizer runs out, and the instantaneous O/F drifts around that average. For LOX/paraffin, Isp is read against O/F from a NASA CEA table (30 bar, ε = 50, shifting equilibrium) and scaled so its average is the Isp you entered; there is no CEA table for N2O/HTPB yet, so its Isp is constant. Solid: the burn rate is taken as constant and the mass flow follows the grain's burning surface (BATES ≈ flat, a tube burning from inside rising, a rod burning from outside falling); a solid motor cannot be stopped or restarted. On interplanetary transfers the burns stay instantaneous and the engine only works out the burn times and the masses used. The craft's model and cutaways are schematic (size from mass, proportions representative); the plume is for show: a wide, faint, rippling layered flame as it opens out in vacuum (a bright core at the nozzle exit), no shock diamonds; its length and brightness follow the current thrust, it lights at ignition and fades in about 0.3 seconds at cutoff; its color is representative of the propellant (LOX/LH2 faint blue-violet, kerosene orange-yellow, N2O4 pairs faint pink-orange, solid white-yellow, monopropellant almost invisible).</p>
+        <p data-i18n="ui.model12">Free flight: the craft flies in a restricted N-body field with all the real bodies of the map (the bodies do not feel the craft); at 1,000× time warp and above it rides the conic around the dominant body (on rails). The path prediction uses patched conics (the piece changes at sphere of influence boundaries, Δv at nodes is instantaneous); after you edit a node the same path is computed again in the N-body field. The engine is the mission's engine; auto-fire centers the burn on the node, holds it fixed in space along the node's Δv and cuts off once the Δv is delivered (on a prograde burn, usually when the orbit reaches the energy it should have after the node). The transfer window and the course correction are computed with patched conics; a real flight is left with small errors and needs a second correction.</p>
+        <p><button class="ghost" type="button" data-open="credits" data-i18n="cred.open">Sources and images</button></p>
+      </div>
+    </section>
+    <section class="win" id="w-credits" data-win="credits" aria-labelledby="wt-credits" hidden>
+      <header class="win-h"><h2 id="wt-credits" data-i18n="win.credits">Sources</h2><button class="wbtn" type="button" data-act="collapse"></button><button class="wbtn" type="button" data-act="close" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button></header>
+      <div class="win-b credits" id="credBody"></div>
+    </section>
+  </div>
+</div>
+
+<div class="notes" id="notes" hidden>
+  <div class="notes-in glass" role="dialog" aria-modal="true" aria-labelledby="notesT">
+    <header class="notes-h">
+      <div class="notes-hd"><h2 id="notesT"><span class="nh-k" data-i18n="notes.update">Update</span> <span class="nh-v" id="notesV"></span><span class="nt-new" id="notesNew" data-i18n="notes.new" hidden>New</span></h2><time class="nt-date" id="notesWhen"></time></div>
+      <button class="wbtn notes-x" type="button" id="notesX" data-i18n-aria-label="ui.close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button>
+    </header>
+    <div class="notes-b" id="notesB"></div>
+    <footer class="notes-f"><button type="button" class="btn primary" id="notesOk" data-i18n="notes.ok">OK</button></footer>
+  </div>
+</div>
+<div class="start" id="start" hidden>
+  <div class="start-in glass" role="dialog" aria-modal="true" aria-labelledby="startT">
+    <h2 id="startT" data-i18n="start.title">What would you like to do?</h2>
+    <div class="start-cards" id="startCards">
+      <button type="button" class="start-card" data-go="scene" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.scene">Watch the view</b><span data-i18n="start.sceneD">Saturn lit from behind, against the Milky Way, in real time.</span></button>
+      <button type="button" class="start-card" data-go="mission" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.mission">Go on a mission</b><span data-i18n="start.missionD">A ready-made trip to the Moon or Mars; events are explained along the way.</span></button>
+      <button type="button" class="start-card" data-go="design" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.design">Design your own transfer</b><span data-i18n="start.designD">Pick the bodies, the burn and the orbit yourself: the whole simulator.</span></button>
+      <button type="button" class="start-card" data-go="fly" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.fly">Fly it yourself</b><span data-i18n="start.flyD">An upper stage in a low orbit: place nodes, speed up time, go to the Moon.</span></button>
+      <a class="start-card" href="en/kabin.html" id="wcCabin" data-go="cabin"><b data-i18n="start.cabin">Focus in the cabin</b><span data-i18n="start.cabinD">Pomodoro, lo-fi radio, space behind the glass and a cat.</span></a>
+    </div>
+    <div class="start-fly" id="startFly" hidden>
+      <p class="start-flyq" data-i18n="fly.pickD">Where would you like to start? The craft starts in a low circular orbit around the body with a full upper stage; you go straight into free flight.</p>
+      <div class="fly-pick" id="startFlyPick"></div>
+      <button type="button" class="link start-back" id="startFlyBack" data-i18n="start.back">← Back</button>
+    </div>
+    <div class="start-cards" id="startMis" hidden>
+      <button type="button" class="start-card" data-sc="em_free" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.moon">Go to the Moon</b><span data-i18n="start.moonD">Free return: loop behind the Moon and come back to the Earth without firing the engine.</span></button>
+      <button type="button" class="start-card" data-sc="r_e_mars" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.mars">Go to Mars</b><span data-i18n="start.marsD">From the Earth into Mars orbit in the 2026 window.</span></button>
+      <button type="button" class="link start-back" id="startBack" data-i18n="start.back">← Back</button>
+    </div>
+    <p class="start-foot"><span data-i18n="start.foot">You can come back here any time with the logo at the top left.</span> <button type="button" class="link" id="startNotes"><span data-i18n="notes.link">Release notes</span><i class="rv-dot" hidden></i></button> <span class="copy-note" data-i18n="copy.short">© 2026 Ahmet Baki Kırışgil</span></p>
+  </div>
+</div>
+<div class="tour glass" id="tour" role="dialog" aria-live="polite" hidden>
+  <p id="tourText"></p>
+  <div class="tour-act"><span class="tour-n" id="tourN"></span><button class="btn sm" type="button" id="tourSkip" data-i18n="tour.skip">Skip</button><button class="btn sm primary" type="button" id="tourNext"></button></div>
+</div>
+<div class="toast lite" id="liteTip" role="status" hidden>
+  <p><span id="liteText"></span> <button class="link" type="button" id="liteGo" data-i18n="lite.change">Change</button></p>
+  <button type="button" class="ibtn x lite-x" id="liteX" data-i18n-aria-label="perf.close" data-i18n-title="perf.close" aria-label="Close" title="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button>
+</div>
+
+<div class="toast" id="perfTip" role="status" hidden>
+  <p id="perfText" data-i18n="perf.text">The page is running slowly. Switch to low-power mode?</p>
+  <div class="toast-act">
+    <button class="btn sm primary" type="button" id="perfGo" data-i18n="perf.switch">Switch</button>
+    <button class="btn sm" type="button" id="perfX" data-i18n="perf.close">Close</button>
+  </div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/prefs.js"></script>
+<script src="js/changelog.js"></script>
+<script src="js/bodies.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/engines.js"></script>
+<script src="js/sounds.js"></script>
+<script id="core" src="js/core.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/mode3d.js"></script>
+<script src="js/engine-ui.js"></script>
+<script src="js/sim-audio.js"></script>
+<script src="js/fly.js"></script>
+<script src="js/app.js"></script>
+<script src="js/wizard.js"></script>
+<script src="js/record.js"></script>
+</body>
+</html>
