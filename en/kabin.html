@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <base href="../">
+<meta name="i18n-dirs" content="en">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cabin · Orbit Transfer Simulator</title>
 <meta name="description" data-i18n-content="kabin.description" content="Work in pomodoros while a real space voyage unfolds outside the window: lo-fi radio, a warm room and a cat watching from the sill.">
@@ -112,8 +113,10 @@
   <label class="chk k-pchk"><input type="checkbox" id="kPomoNotify"><span data-i18n="kab.pomo.notify">Browser notification when time is up</span></label>
   <p class="k-acred" id="kPomoNote" hidden></p>
 </div>
+<div class="lang-offer" id="langOffer" role="note" hidden><span class="lo-t"></span> <a class="lo-go" href="en/kabin.html?lang=en"></a><button type="button" class="lo-x">×</button></div>
 <footer class="k-hud bot">
   <div class="seg k-qual" id="kQual" role="group" data-i18n-aria-label="kab.q.label" data-i18n-title="kab.q.note" aria-label="Quality" title="Your choice is saved; the page reloads when it changes"><span data-i18n="kab.q.label">Quality</span><button type="button" data-q="low" data-i18n="kab.q.low">Light</button><button type="button" data-q="normal" data-i18n="kab.q.normal">Normal</button></div>
+  <div class="seg k-lang" id="kLang" role="group" data-i18n-aria-label="lang.label" aria-label="Language"><a data-lang="tr" href="kabin.html" hreflang="tr" lang="tr">Türkçe</a><a data-lang="en" href="en/kabin.html" hreflang="en" lang="en">English</a></div>
   <button type="button" class="ghost k-vbtn" id="kVista" aria-haspopup="dialog" aria-expanded="false" aria-controls="kVistaMenu"><span data-i18n="kab.vista.label">View:</span><b id="kVistaName"></b><span aria-hidden="true">▾</span></button>
   <button type="button" class="ghost" id="kLamp" aria-pressed="false" data-i18n="kab.lampOff">Turn the lamp off</button>
   <button type="button" class="ghost k-more" id="kMore" aria-expanded="false" data-i18n-aria-label="kab.more" data-i18n-title="kab.more" aria-label="More settings" title="More settings">⋯</button>

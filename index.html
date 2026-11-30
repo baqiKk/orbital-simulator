@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="i18n-dirs" content="en">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" data-i18n-content="meta.description" content="Tarayıcıda gerçek yörünge mekaniği: Ay'a serbest dönüş, 2026 penceresiyle Mars, 3B güneş sistemi ve kendi uçurduğun bir uzay aracı.">
 <!-- share cards (Open Graph, Twitter): the absolute addresses come from tools/deploy/site.json (tools/deploy/site-url.js),
@@ -126,6 +127,7 @@
           <div class="vm-sec"><h4 data-i18n="vw.camera"></h4><div class="vm-row" data-slot="cam"></div></div>
           <div class="vm-sec"><h4 data-i18n="vw.show"></h4><div data-slot="toggles"></div></div>
           <div class="vm-sec"><h4 data-i18n="vw.quality"></h4><div class="seg" id="qualSeg" role="group" data-i18n-aria-label="vw.quality"><button type="button" data-v="low" data-i18n="vw.low"></button><button type="button" data-v="normal" data-i18n="vw.normal"></button></div><p class="vm-note" data-i18n="vw.lowNote"></p></div>
+          <div class="vm-sec"><h4 data-i18n="lang.label"></h4><div class="seg lang-seg" id="vwLang" role="group" data-i18n-aria-label="lang.label"><a data-lang="tr" href="index.html" hreflang="tr" lang="tr">Türkçe</a><a data-lang="en" href="en/" hreflang="en" lang="en">English</a></div></div>
           <label class="chk vm-expert"><input type="checkbox" id="expertUi"><span data-i18n="vw.expert"></span></label>
         </div>
         <div class="glass toggles">
@@ -595,9 +597,10 @@
     <footer class="notes-f"><button type="button" class="btn primary" id="notesOk" data-i18n="notes.ok"></button></footer>
   </div>
 </div>
+<div class="lang-offer" id="langOffer" role="note" hidden><span class="lo-t"></span> <a class="lo-go" href="index.html?lang=en"></a><button type="button" class="lo-x">×</button></div>
 <div class="start" id="start" hidden>
   <div class="start-in glass" role="dialog" aria-modal="true" aria-labelledby="startT">
-    <h2 id="startT" data-i18n="start.title"></h2>
+    <div class="start-head"><h2 id="startT" data-i18n="start.title"></h2><a class="start-lang" id="startLang" data-lang-switch href="en/" hreflang="en" lang="en">English</a></div>
     <div class="start-cards" id="startCards">
       <button type="button" class="start-card" data-go="scene" data-i18n-data-last="start.last"><b data-i18n="start.scene"></b><span data-i18n="start.sceneD"></span></button>
       <button type="button" class="start-card" data-go="mission" data-i18n-data-last="start.last"><b data-i18n="start.mission"></b><span data-i18n="start.missionD"></span></button>
