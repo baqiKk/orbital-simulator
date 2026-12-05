@@ -71,12 +71,12 @@
     <div class="cam-fade" id="camFade" aria-hidden="true"></div>
     <div class="msg" id="msg" hidden></div>
     <div class="mission-tag glass" id="missionTag" role="status" aria-live="off"><b id="mtTitle"></b><span id="mtPhase" hidden></span></div>
-    <div class="mode-chip glass" id="modeChip"><span id="modeText" hidden></span><div class="seg chip-scene" id="wcScene" role="group" data-i18n-aria-label="wc.sceneAria" hidden aria-label="View"><button type="button" data-v="saturn" data-i18n="wc.saturn">Saturn</button><button type="button" data-v="earth" data-i18n="wc.earth">Earth–Moon</button><button type="button" data-v="tour" data-i18n="wc.tour">Tour</button></div><button type="button" class="link" id="modeBack" hidden></button></div>
+    <div class="mode-chip glass" id="modeChip"><span id="modeText" hidden></span><div class="seg chip-scene" id="wcScene" role="group" data-i18n-aria-label="wc.sceneAria" hidden aria-label="View"><button type="button" data-v="saturn" data-i18n="wc.saturn">Saturn</button><button type="button" data-v="earth" data-i18n="wc.earth">Earth–Moon</button><button type="button" data-v="tour" data-i18n="wc.tour">Tour</button><button type="button" data-v="solar" data-i18n="wc.solar">Solar system</button></div><button type="button" class="link" id="modeBack" hidden></button></div>
     <div class="glass livebar" id="liveBar" role="group" data-i18n-aria-label="live.aria" hidden aria-label="The map's clock">
       <div class="live-row"><span class="live-dot" id="liveDot" aria-hidden="true"></span><span class="live-time" id="liveText" aria-live="off"></span>
-        <select id="liveRate" data-i18n-aria-label="live.rate" aria-label="Time rate">
-          <option value="live" data-i18n="live.live">Live (1×)</option><option value="60" data-i18n="live.r60">60×</option><option value="600" data-i18n="live.r600">10 min/s</option><option value="3600" data-i18n="live.r3600">1 h/s</option><option value="86400" data-i18n="live.r86400">1 day/s</option><option value="864000" data-i18n="live.r864000">10 days/s</option>
-        </select>
+        <span class="live-ctl" id="liveCtl"><button type="button" class="ibtn live-step" id="liveDn" data-i18n-aria-label="live.slower" data-i18n-title="live.slower" aria-label="Slower" title="Slower"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7"/></svg></button><select id="liveRate" data-i18n-aria-label="live.rate" aria-label="Time rate">
+          <option value="live" data-i18n="live.live">Live (1×)</option><option value="60" data-i18n="live.r60">60×</option><option value="600" data-i18n="live.r600">10 min/s</option><option value="3600" data-i18n="live.r3600">1 h/s</option><option value="86400" data-i18n="live.r86400">1 day/s</option><option value="864000" data-i18n="live.r864000">10 days/s</option><option value="2592000" data-i18n="live.r2592000">30 days/s</option>
+        </select><button type="button" class="ibtn live-step" id="liveUp" data-i18n-aria-label="live.faster" data-i18n-title="live.faster" aria-label="Faster" title="Faster"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7M6 2.5v7"/></svg></button></span>
         <button type="button" class="link" id="liveNow" data-i18n="live.now" hidden>Back to now</button>
         <button type="button" class="link" id="liveMap" data-i18n="live.map" data-i18n-title="live.mapTip" hidden title="Leave the mission and show the planets where they are today, in real time">Go to the live map</button>
       </div>
@@ -132,6 +132,7 @@
           <label class="chk vm-expert"><input type="checkbox" id="expertUi"><span data-i18n="vw.expert">Expert layout: always show every control</span></label>
         </div>
         <div class="glass toggles">
+          <label class="chk" id="mapOrbitsWrap" data-i18n-title="map.orbitsTip" hidden title="The planets' orbit lines"><input type="checkbox" id="tOrbits" checked><span data-i18n="map.orbits">Orbits</span></label>
           <label class="chk" id="mapMoonsWrap" hidden><input type="checkbox" id="tMoons" checked><span data-i18n="map.moons">Moons</span></label>
           <label class="chk" id="tSoiWrap"><input type="checkbox" id="tSoi"><span data-i18n="ui.soi">Spheres of influence</span></label>
           <label class="chk" id="tTracksWrap"><input type="checkbox" id="tTracks" checked><span data-i18n="ui.tracks">Body trails</span></label>
@@ -604,6 +605,7 @@
     <div class="start-head"><h2 id="startT" data-i18n="start.title">What would you like to do?</h2><a class="start-lang" id="startLang" data-lang-switch href="index.html" hreflang="tr" lang="tr">Türkçe</a></div>
     <div class="start-cards" id="startCards">
       <button type="button" class="start-card" data-go="scene" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.scene">Watch the view</b><span data-i18n="start.sceneD">Saturn lit from behind, against the Milky Way, in real time.</span></button>
+      <button type="button" class="start-card" data-go="solar" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.solar">Explore the solar system</b><span data-i18n="start.solarD">The planets on their orbits, where they are today. Speed time up as much as you like.</span></button>
       <button type="button" class="start-card" data-go="mission" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.mission">Go on a mission</b><span data-i18n="start.missionD">A ready-made trip to the Moon or Mars; events are explained along the way.</span></button>
       <button type="button" class="start-card" data-go="design" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.design">Design your own transfer</b><span data-i18n="start.designD">Pick the bodies, the burn and the orbit yourself: the whole simulator.</span></button>
       <button type="button" class="start-card" data-go="fly" data-i18n-data-last="start.last" data-last="Your last choice"><b data-i18n="start.fly">Fly it yourself</b><span data-i18n="start.flyD">An upper stage in a low orbit: place nodes, speed up time, go to the Moon.</span></button>

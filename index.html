@@ -70,12 +70,12 @@
     <div class="cam-fade" id="camFade" aria-hidden="true"></div>
     <div class="msg" id="msg" hidden></div>
     <div class="mission-tag glass" id="missionTag" role="status" aria-live="off"><b id="mtTitle"></b><span id="mtPhase" hidden></span></div>
-    <div class="mode-chip glass" id="modeChip"><span id="modeText" hidden></span><div class="seg chip-scene" id="wcScene" role="group" data-i18n-aria-label="wc.sceneAria" hidden><button type="button" data-v="saturn" data-i18n="wc.saturn"></button><button type="button" data-v="earth" data-i18n="wc.earth"></button><button type="button" data-v="tour" data-i18n="wc.tour"></button></div><button type="button" class="link" id="modeBack" hidden></button></div>
+    <div class="mode-chip glass" id="modeChip"><span id="modeText" hidden></span><div class="seg chip-scene" id="wcScene" role="group" data-i18n-aria-label="wc.sceneAria" hidden><button type="button" data-v="saturn" data-i18n="wc.saturn"></button><button type="button" data-v="earth" data-i18n="wc.earth"></button><button type="button" data-v="tour" data-i18n="wc.tour"></button><button type="button" data-v="solar" data-i18n="wc.solar"></button></div><button type="button" class="link" id="modeBack" hidden></button></div>
     <div class="glass livebar" id="liveBar" role="group" data-i18n-aria-label="live.aria" hidden>
       <div class="live-row"><span class="live-dot" id="liveDot" aria-hidden="true"></span><span class="live-time" id="liveText" aria-live="off"></span>
-        <select id="liveRate" data-i18n-aria-label="live.rate">
-          <option value="live" data-i18n="live.live"></option><option value="60" data-i18n="live.r60"></option><option value="600" data-i18n="live.r600"></option><option value="3600" data-i18n="live.r3600"></option><option value="86400" data-i18n="live.r86400"></option><option value="864000" data-i18n="live.r864000"></option>
-        </select>
+        <span class="live-ctl" id="liveCtl"><button type="button" class="ibtn live-step" id="liveDn" data-i18n-aria-label="live.slower" data-i18n-title="live.slower"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7"/></svg></button><select id="liveRate" data-i18n-aria-label="live.rate">
+          <option value="live" data-i18n="live.live"></option><option value="60" data-i18n="live.r60"></option><option value="600" data-i18n="live.r600"></option><option value="3600" data-i18n="live.r3600"></option><option value="86400" data-i18n="live.r86400"></option><option value="864000" data-i18n="live.r864000"></option><option value="2592000" data-i18n="live.r2592000"></option>
+        </select><button type="button" class="ibtn live-step" id="liveUp" data-i18n-aria-label="live.faster" data-i18n-title="live.faster"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7M6 2.5v7"/></svg></button></span>
         <button type="button" class="link" id="liveNow" data-i18n="live.now" hidden></button>
         <button type="button" class="link" id="liveMap" data-i18n="live.map" data-i18n-title="live.mapTip" hidden></button>
       </div>
@@ -131,6 +131,7 @@
           <label class="chk vm-expert"><input type="checkbox" id="expertUi"><span data-i18n="vw.expert"></span></label>
         </div>
         <div class="glass toggles">
+          <label class="chk" id="mapOrbitsWrap" data-i18n-title="map.orbitsTip" hidden><input type="checkbox" id="tOrbits" checked><span data-i18n="map.orbits"></span></label>
           <label class="chk" id="mapMoonsWrap" hidden><input type="checkbox" id="tMoons" checked><span data-i18n="map.moons"></span></label>
           <label class="chk" id="tSoiWrap"><input type="checkbox" id="tSoi"><span data-i18n="ui.soi"></span></label>
           <label class="chk" id="tTracksWrap"><input type="checkbox" id="tTracks" checked><span data-i18n="ui.tracks"></span></label>
@@ -603,6 +604,7 @@
     <div class="start-head"><h2 id="startT" data-i18n="start.title"></h2><a class="start-lang" id="startLang" data-lang-switch href="en/" hreflang="en" lang="en">English</a></div>
     <div class="start-cards" id="startCards">
       <button type="button" class="start-card" data-go="scene" data-i18n-data-last="start.last"><b data-i18n="start.scene"></b><span data-i18n="start.sceneD"></span></button>
+      <button type="button" class="start-card" data-go="solar" data-i18n-data-last="start.last"><b data-i18n="start.solar"></b><span data-i18n="start.solarD"></span></button>
       <button type="button" class="start-card" data-go="mission" data-i18n-data-last="start.last"><b data-i18n="start.mission"></b><span data-i18n="start.missionD"></span></button>
       <button type="button" class="start-card" data-go="design" data-i18n-data-last="start.last"><b data-i18n="start.design"></b><span data-i18n="start.designD"></span></button>
       <button type="button" class="start-card" data-go="fly" data-i18n-data-last="start.last"><b data-i18n="start.fly"></b><span data-i18n="start.flyD"></span></button>
